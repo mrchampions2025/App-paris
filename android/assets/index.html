@@ -1,0 +1,1210 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f1b33">
+<title>Guía París</title>
+<style>
+:root{
+  --bg:#f4f1ea; --card:#ffffff; --card2:#f8f6f1; --ink:#161d2e; --muted:#5f6779; --line:#e4dfd3;
+  --navy:#0f1b33; --navy2:#1c2c57; --accent:#d81e3f; --accent-ink:#ffffff; --gold:#b9872a;
+  --blue:#1a66d9; --ok:#1c8553; --ok-bg:#e3f4ea; --warn-bg:#fff1cc; --warn-ink:#684900;
+  --shadow:0 2px 10px rgba(20,25,45,.07); --tab:#ffffff;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0b101c; --card:#161d2f; --card2:#1d2539; --ink:#eef1f7; --muted:#a2abbf; --line:#29324a;
+    --gold:#e3b55a; --blue:#5b9bff; --ok:#4cc38a; --ok-bg:#15382a; --warn-bg:#3b3011; --warn-ink:#ffdf8f;
+    --shadow:0 2px 10px rgba(0,0,0,.35); --tab:#121829;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0b101c; --card:#161d2f; --card2:#1d2539; --ink:#eef1f7; --muted:#a2abbf; --line:#29324a;
+  --gold:#e3b55a; --blue:#5b9bff; --ok:#4cc38a; --ok-bg:#15382a; --warn-bg:#3b3011; --warn-ink:#ffdf8f;
+  --shadow:0 2px 10px rgba(0,0,0,.35); --tab:#121829;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%;overflow-x:hidden}
+button{font:inherit;color:inherit;cursor:pointer}
+a{color:var(--blue)}
+h1,h2,h3,h4,p{margin:0}
+[hidden]{display:none!important}
+.h2,.stop{scroll-margin-top:100px}
+main{max-width:760px;margin:0 auto;padding-bottom:calc(86px + env(safe-area-inset-bottom))}
+section{display:none}
+section.on{display:block;animation:in .28s ease both}
+@keyframes in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+.pad{padding:0 16px}
+
+/* ---------- Hero ---------- */
+.hero{position:relative;overflow:hidden;color:#fff;padding:calc(22px + env(safe-area-inset-top)) 18px 64px;
+  background:radial-gradient(120% 90% at 85% 0%,#3b2a6b 0%,transparent 60%),linear-gradient(160deg,#0f1b33 0%,#1c2c57 60%,#3a2350 100%)}
+.hero.day{background:radial-gradient(120% 90% at 85% 0%,#f3a55a 0%,transparent 55%),linear-gradient(160deg,#16468f 0%,#3f7fd0 60%,#e58d5c 115%)}
+.hero .stars{position:absolute;inset:0;opacity:.7;background-image:radial-gradient(1.4px 1.4px at 12% 22%,#fff 50%,transparent 51%),radial-gradient(1.2px 1.2px at 32% 12%,#fff 50%,transparent 51%),radial-gradient(1.6px 1.6px at 55% 30%,#fff 50%,transparent 51%),radial-gradient(1.1px 1.1px at 70% 14%,#fff 50%,transparent 51%),radial-gradient(1.3px 1.3px at 90% 38%,#fff 50%,transparent 51%),radial-gradient(1.2px 1.2px at 44% 48%,#fff 50%,transparent 51%);animation:tw 3.2s ease-in-out infinite alternate}
+.hero.day .stars{display:none}
+@keyframes tw{from{opacity:.35}to{opacity:.85}}
+.hero .tower{position:absolute;right:-6px;bottom:-4px;width:150px;height:190px;opacity:.2}
+.hero-top{position:relative;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.chip{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.2);border-radius:999px;padding:6px 12px;font-size:.84rem;font-weight:600;color:#fff}
+button.chip{min-height:38px}
+.hero h1{position:relative;font-size:1.9rem;line-height:1.15;margin-top:18px;letter-spacing:-.3px}
+.hero p{position:relative;color:#d6dcee;margin-top:6px;font-size:.95rem;max-width:30ch}
+.lift{margin-top:-46px;position:relative}
+
+/* ---------- Cards ---------- */
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;box-shadow:var(--shadow)}
+.card + .card,.stack > * + *{margin-top:12px}
+.eyebrow{font-size:.74rem;font-weight:800;letter-spacing:.9px;text-transform:uppercase;color:var(--gold)}
+.h2{font-size:1.12rem;font-weight:800;margin:26px 16px 10px}
+.muted{color:var(--muted);font-size:.9rem}
+.next h3{font-size:1.25rem;line-height:1.25;margin:4px 0 2px}
+.next .big{font-size:2.2rem;line-height:1;float:right;margin-left:10px}
+.bar{height:8px;background:var(--line);border-radius:99px;overflow:hidden;margin-top:8px}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--ok),#6ad3a0);border-radius:99px;transition:width .5s ease}
+.prog{display:flex;justify-content:space-between;align-items:baseline;font-size:.88rem;font-weight:700;margin-top:14px}
+
+/* ---------- Buttons ---------- */
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:10px 12px;border-radius:14px;border:1px solid var(--line);
+  background:var(--card2);color:var(--ink);font-weight:700;font-size:.93rem;text-decoration:none;text-align:center;line-height:1.2;transition:transform .12s ease,filter .12s ease}
+.btn:active{transform:scale(.97);filter:brightness(.95)}
+.btn.pri{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn.red{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.ok{background:var(--ok-bg);border-color:var(--ok);color:var(--ok)}
+.btn.wide{grid-column:1/-1}
+.btn svg{width:20px;height:20px;flex:none}
+
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tile{display:flex;flex-direction:column;align-items:flex-start;gap:8px;min-height:104px;padding:14px;border-radius:18px;border:1px solid var(--line);background:var(--card);
+  box-shadow:var(--shadow);text-decoration:none;color:var(--ink);font-weight:800;text-align:left;line-height:1.2;transition:transform .12s ease}
+.tile:active{transform:scale(.97)}
+.tile .em{font-size:1.7rem;line-height:1}
+.tile small{font-weight:500;color:var(--muted);font-size:.8rem}
+.tile.red{background:var(--accent);border-color:var(--accent);color:#fff}
+.tile.red small{color:#ffd9df}
+
+.warn{background:var(--warn-bg);color:var(--warn-ink);border-radius:14px;padding:12px 14px;font-size:.92rem}
+
+/* ---------- Day header ---------- */
+.top{position:sticky;top:0;z-index:5;background:var(--navy);color:#fff;padding:calc(14px + env(safe-area-inset-top)) 16px 14px;border-radius:0 0 20px 20px}
+.top h1{font-size:1.3rem}
+.top p{color:#c6cee2;font-size:.88rem;margin-top:2px}
+.top .bar{background:rgba(255,255,255,.18);margin-top:10px}
+
+/* ---------- Timeline ---------- */
+.tl{position:relative;padding:16px 16px 0 16px}
+.tl::before{content:"";position:absolute;left:35px;top:30px;bottom:30px;width:2px;background:var(--line)}
+.stop{position:relative;background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);margin-bottom:12px;overflow:hidden;transition:border-color .2s}
+.stop.now{border-color:var(--accent);box-shadow:0 0 0 3px rgba(216,30,63,.15),var(--shadow)}
+.stop.done .ttl{text-decoration:line-through;opacity:.6}
+.stop-head{display:flex;align-items:center;gap:12px;width:100%;padding:14px 12px 14px 8px;background:none;border:0;text-align:left;min-height:76px}
+.num{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--navy);color:#fff;font-weight:800;font-size:1.25rem;position:relative;z-index:1;transition:background .2s}
+.stop.done .num{background:var(--ok);font-size:1rem}
+.stop.now .num{background:var(--accent)}
+.hd{flex:1;min-width:0;display:flex;flex-direction:column}
+.when{font-size:.74rem;font-weight:800;letter-spacing:.5px;text-transform:uppercase;color:var(--gold)}
+.ttl{font-weight:800;font-size:1.03rem;line-height:1.25}
+.sum{color:var(--muted);font-size:.86rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.badge{display:inline-block;background:var(--accent);color:#fff;font-size:.66rem;font-weight:800;padding:1px 7px;border-radius:99px;margin-left:6px;letter-spacing:.5px;vertical-align:1px}
+.chev{flex:none;width:22px;height:22px;color:var(--muted);transition:transform .25s ease}
+.stop.open .chev{transform:rotate(180deg)}
+.stop-body{display:grid;grid-template-rows:0fr;transition:grid-template-rows .3s ease}
+.stop.open .stop-body{grid-template-rows:1fr}
+.stop-body > div{overflow:hidden;min-height:0}
+.inner{padding:2px 14px 16px;border-top:1px solid var(--line)}
+.inner > p{margin-top:12px;font-size:.96rem}
+.leg{background:var(--card2);border-radius:14px;padding:12px;margin-top:12px;font-size:.94rem}
+.leg h4{font-size:.74rem;font-weight:800;letter-spacing:.7px;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+.leg ol{margin:0;padding-left:20px}
+.leg li{margin:5px 0}
+.line{display:inline-block;min-width:26px;padding:0 7px;border-radius:13px;text-align:center;font:800 .82rem/24px system-ui;color:#111;margin:0 2px;vertical-align:1px}
+.lx{background:#8a93a6;color:#fff}.l6{background:#6eca97}.l1{background:#ffcd00}.l2{background:#2a52be;color:#fff}.l12{background:#007852;color:#fff}.l10{background:#c9910d}.lc{background:#f3d311;box-shadow:inset 0 0 0 2px #111}.bus{background:#0b7a55;color:#fff;border-radius:6px}
+
+/* ---------- Tickets ---------- */
+.price{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.price:last-child{border-bottom:0;padding-bottom:0}
+.price:first-child{padding-top:0}
+.price b{display:block}
+.price span.p{font-weight:800;font-size:1.05rem;white-space:nowrap}
+.price small{color:var(--muted);font-size:.84rem;display:block;line-height:1.35}
+.price .btn{min-height:42px;padding:6px 14px;font-size:.86rem;flex:none}
+.stepper{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px}
+.stepper .ctl{display:flex;align-items:center;gap:6px}
+.stepper button{width:48px;height:48px;border-radius:14px;border:1px solid var(--line);background:var(--card2);font-size:1.4rem;font-weight:800}
+.stepper output{width:40px;text-align:center;font-size:1.3rem;font-weight:800}
+.result{margin-top:14px;border-radius:14px;padding:14px;background:var(--ok-bg);color:var(--ok);font-weight:700}
+.result small{display:block;color:var(--ink);font-weight:500;margin-top:4px;opacity:.85}
+.steps{counter-reset:s}
+.step{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.step:last-child{border:0;padding-bottom:0}.step:first-child{padding-top:0}
+.step::before{counter-increment:s;content:counter(s);flex:none;width:32px;height:32px;border-radius:50%;background:var(--navy);color:#fff;font-weight:800;display:grid;place-items:center}
+.step p{font-size:.94rem}
+
+/* ---------- Lists ---------- */
+.rows{padding:4px 16px}
+.row{display:flex;align-items:center;gap:12px;min-height:58px;padding:10px 0;border-bottom:1px solid var(--line);text-decoration:none;color:var(--ink);font-weight:700;width:100%;background:none;border-left:0;border-right:0;border-top:0;text-align:left}
+.rows .row:last-child{border-bottom:0}
+.row .em{font-size:1.4rem;width:30px;text-align:center;flex:none}
+.row span.t{flex:1}
+.row small{display:block;font-weight:500;color:var(--muted);font-size:.83rem}
+.row svg{width:18px;height:18px;color:var(--muted);flex:none}
+.sos{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sos a{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:86px;border-radius:16px;text-decoration:none;font-weight:800;background:var(--card);border:1px solid var(--line);color:var(--ink);box-shadow:var(--shadow)}
+.sos a b{font-size:1.7rem;color:var(--accent);line-height:1.1}
+.sos a.main{grid-column:1/-1;background:var(--accent);border-color:var(--accent);color:#fff}
+.sos a.main b{color:#fff;font-size:2rem}
+.phr{padding:10px 0;border-bottom:1px solid var(--line)}
+.phr:last-child{border:0}
+.phr b{display:block;font-size:1.02rem}
+ul.tips{margin:0;padding-left:20px}
+ul.tips li{margin:8px 0}
+
+/* ---------- Tab bar ---------- */
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;justify-content:center;background:var(--tab);border-top:1px solid var(--line);
+  padding:6px 6px calc(6px + env(safe-area-inset-bottom));box-shadow:0 -4px 18px rgba(0,0,0,.08)}
+.tabbar div{display:flex;width:100%;max-width:760px}
+.tabbar button{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;min-height:58px;padding:6px 2px;border:0;background:none;color:var(--muted);font-size:.72rem;font-weight:700;border-radius:14px;position:relative;transition:color .15s}
+.tabbar svg{width:26px;height:26px;transition:transform .2s ease}
+.tabbar button.on{color:var(--accent)}
+.tabbar button.on svg{transform:translateY(-2px) scale(1.08)}
+.tabbar button.on::before{content:"";position:absolute;top:0;width:28px;height:3px;border-radius:0 0 4px 4px;background:var(--accent)}
+.tabbar .dot{position:absolute;top:6px;right:calc(50% - 20px);width:9px;height:9px;border-radius:50%;background:var(--accent);border:2px solid var(--tab)}
+
+/* ---------- Sheet ---------- */
+.sheet{position:fixed;inset:0;z-index:40;display:none;align-items:flex-end;background:rgba(5,8,18,.55)}
+.sheet.on{display:flex;animation:fade .2s ease}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.sheet > div{width:100%;max-width:760px;margin:0 auto;background:var(--card);border-radius:24px 24px 0 0;padding:22px 20px calc(22px + env(safe-area-inset-bottom));animation:up .28s ease}
+@keyframes up{from{transform:translateY(40px)}to{transform:none}}
+.sheet .addr{font-size:1.7rem;font-weight:800;line-height:1.25;margin:10px 0 4px}
+.toast{position:fixed;left:50%;bottom:calc(100px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);background:var(--navy);color:#fff;padding:10px 18px;border-radius:99px;font-weight:700;font-size:.9rem;opacity:0;pointer-events:none;transition:all .25s ease;z-index:50;white-space:nowrap}
+.toast.on{opacity:1;transform:translateX(-50%)}
+/* ---------- Asistente ---------- */
+.ask{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:8px;box-shadow:var(--shadow)}
+.ask .in{flex:1;min-width:0;min-height:48px;padding:0 10px;border:0;background:none;color:var(--muted);font-weight:600;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rnd{flex:none;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;font-size:1.25rem;background:var(--card2);border:1px solid var(--line);padding:0}
+.rnd.pri{background:var(--accent);border-color:var(--accent);color:#fff}
+.rnd:active{transform:scale(.94)}
+.seg{display:flex;background:rgba(255,255,255,.14);border-radius:12px;padding:3px;margin-top:10px}
+.seg button{flex:1;min-height:40px;border:0;border-radius:10px;background:none;color:#dfe5f5;font-weight:700;font-size:.9rem}
+.seg button.on{background:#fff;color:var(--navy)}
+#ai.on{animation:fade .25s ease both}
+.aihead{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.chat{padding:14px 12px 200px;display:flex;flex-direction:column;gap:10px}
+.msg{max-width:90%;padding:11px 14px;border-radius:18px;font-size:.97rem;line-height:1.5;overflow-wrap:anywhere}
+.msg.u{align-self:flex-end;background:var(--navy2);color:#fff;border-bottom-right-radius:6px}
+.msg.a{align-self:flex-start;background:var(--card);border:1px solid var(--line);border-bottom-left-radius:6px;box-shadow:var(--shadow)}
+.msg.err{border-color:var(--accent)}
+.msg img{display:block;max-width:100%;max-height:220px;border-radius:12px;margin-bottom:6px}
+.msg p{margin:0 0 8px}.msg p:last-child{margin:0}
+.msg ul,.msg ol{margin:4px 0 8px;padding-left:20px}
+.msg li{margin:3px 0}
+.msg code{background:var(--card2);padding:1px 5px;border-radius:5px;font-size:.9em}
+.status{display:flex;align-items:center;gap:8px;color:var(--muted);font-weight:600;font-size:.9rem}
+.dots i{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--muted);margin-right:3px;animation:bl 1s infinite}
+.dots i:nth-child(2){animation-delay:.15s}.dots i:nth-child(3){animation-delay:.3s}
+@keyframes bl{0%,80%,100%{opacity:.25}40%{opacity:1}}
+.srcs{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.srcs a{font-size:.78rem;font-weight:700;text-decoration:none;background:var(--card2);border:1px solid var(--line);border-radius:99px;padding:5px 10px;color:var(--blue);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mact{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.mact button{min-height:38px;padding:4px 14px;border-radius:99px;border:1px solid var(--line);background:var(--card2);font-size:.84rem;font-weight:700}
+.planchip{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;margin-top:10px;min-height:42px;border:1px dashed rgba(255,255,255,.4);border-radius:12px;background:none;color:#dfe5f5;font-weight:700;font-size:.9rem}
+.plancard{margin-top:10px;border:1px solid var(--line);border-radius:14px;background:var(--card2);padding:12px}
+.plancard .pn{font-weight:800;font-size:1.02rem;margin:2px 0 6px}
+.plancard .pd{font-size:.86rem;margin:6px 0 2px;font-weight:800;color:var(--muted)}
+.plancard ul{list-style:none;padding:0;margin:0 0 4px}
+.plancard li{font-size:.9rem;margin:2px 0}
+.plancard .opt{color:var(--muted)}
+.plancard .pa{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.plancard .pa button{flex:1;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-weight:800}
+.plancard .pa button.go{background:var(--accent);border-color:var(--accent);color:#fff}
+.plancard .st{font-weight:800;margin-top:8px}
+.prow{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}
+.prow:last-child{border-bottom:0}
+.prow .pi{flex:1;min-width:0}
+.prow .pi b{display:block}
+.prow button{min-height:40px;padding:4px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card2);font-weight:700}
+.prow button.on{background:var(--ok);border-color:var(--ok);color:#fff}
+.prow button.del.sure{background:var(--accent);border-color:var(--accent);color:#fff}
+.sug{display:grid;gap:8px}
+.sug button{min-height:54px;text-align:left;padding:10px 14px;border-radius:14px;border:1px solid var(--line);background:var(--card);font-weight:700;box-shadow:var(--shadow)}
+.sug button:active{transform:scale(.98)}
+.composer{position:fixed;left:0;right:0;bottom:calc(71px + env(safe-area-inset-bottom));z-index:15;background:var(--tab);border-top:1px solid var(--line);padding:8px 10px}
+.composer > div{max-width:760px;margin:0 auto}
+.crow{display:flex;align-items:flex-end;gap:8px}
+.crow textarea{flex:1;min-width:0;height:48px;max-height:120px;resize:none;border:1px solid var(--line);border-radius:24px;padding:11px 16px;font:inherit;background:var(--card2);color:var(--ink);outline:none}
+.crow textarea:focus{border-color:var(--blue)}
+.attach{position:relative;display:inline-block;margin-bottom:8px}
+.attach img{height:72px;border-radius:12px;display:block}
+.attach button{position:absolute;top:-6px;right:-6px;width:28px;height:28px;border-radius:50%;border:0;background:var(--navy);color:#fff;font-weight:800;padding:0}
+.vbar{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--ok-bg);color:var(--ok);border-radius:12px;padding:8px 12px;margin-bottom:8px;font-weight:700;font-size:.9rem}
+.vbar button{min-height:38px;border-radius:99px;border:1px solid var(--ok);background:none;color:var(--ok);font-weight:800;padding:2px 16px}
+.field{width:100%;min-height:50px;border:1px solid var(--line);border-radius:14px;padding:10px 14px;font:inherit;background:var(--card2);color:var(--ink)}
+.tog{display:flex;align-items:center;gap:12px;min-height:56px;padding:8px 0;border-bottom:1px solid var(--line);font-weight:700}
+.tog input{width:24px;height:24px;accent-color:var(--accent);flex:none}
+.tog small{display:block;font-weight:500;color:var(--muted);font-size:.82rem;line-height:1.35}
+.sheet > div{max-height:90vh;overflow-y:auto}
+.sheet h3{font-size:1.2rem;margin-bottom:4px}
+.sheet h4{font-size:.76rem;font-weight:800;letter-spacing:.7px;text-transform:uppercase;color:var(--muted);margin:18px 0 8px}
+.tabbar .orb{width:48px;height:48px;border-radius:50%;background:linear-gradient(135deg,#d81e3f,#7a3cc9);display:grid;place-items:center;color:#fff;margin-top:-22px;box-shadow:0 4px 12px rgba(216,30,63,.4);border:3px solid var(--tab)}
+.tabbar .orb svg{width:24px;height:24px}
+.tabbar button.aib.on::before{display:none}
+@media (min-width:620px){.tiles{grid-template-columns:repeat(4,1fr)}.acts{grid-template-columns:repeat(3,1fr)}}
+</style>
+</head>
+<body>
+<main>
+
+<!-- ================= INICIO ================= -->
+<section id="home" class="on">
+  <div class="hero" id="hero">
+    <div class="stars"></div>
+    <svg class="tower" viewBox="0 0 108 108" aria-hidden="true"><path fill="#fff" d="M52.5 6h3l1 20h1.5l3 28h4v4h-3l10 44h-8Q54 76 44 102h-8l10-44h-3v-4h4l3-28h1.5z"/></svg>
+    <div class="hero-top">
+      <span class="chip" id="clock">París</span>
+      <span style="display:flex;gap:8px">
+        <span class="chip" id="weather" hidden></span>
+        <button class="chip" id="themeBtn" aria-label="Cambiar tema claro u oscuro">🌙</button>
+      </span>
+    </div>
+    <h1 id="hello">Bonsoir, París</h1>
+    <p id="helloSub">Tu guía de 2 días desde el Adagio Tour Eiffel</p>
+  </div>
+
+  <div class="pad lift stack">
+    <div class="card next" id="nextCard"></div>
+
+    <div class="ask">
+      <button class="in" data-ai="focus">✨ Pregunta lo que quieras…</button>
+      <button class="rnd" data-ai="mic" aria-label="Preguntar por voz">🎙️</button>
+      <button class="rnd pri" data-ai="photo" aria-label="Enviar una foto">📷</button>
+    </div>
+
+    <div class="tiles">
+      <a class="tile red" data-home><span class="em">🏨</span>Volver al hotel<small>Ruta desde donde estés</small></a>
+      <button class="tile" data-go="tix"><span class="em">🎫</span>Billetes<small>Qué comprar y dónde</small></button>
+      <a class="tile" href="https://www.ratp.fr/infos-trafic" target="_blank" rel="noopener"><span class="em">🚇</span>Tráfico en directo<small>Metro, RER y bus</small></a>
+      <button class="tile" data-go="more" data-scroll="sosBlock"><span class="em">🆘</span>Emergencias<small>112 y teléfonos</small></button>
+    </div>
+  </div>
+
+  <h2 class="h2">Tu plan</h2>
+  <div class="pad stack">
+    <button class="card row" data-go="d1" style="border:1px solid var(--line);padding:14px 16px">
+      <span class="em">🌙</span><span class="t">Domingo 29 · Noche<small>Torre Eiffel, Trocadéro, Arco del Triunfo, Campos Elíseos</small></span>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg>
+    </button>
+    <button class="card row" data-go="d2" style="border:1px solid var(--line);padding:14px 16px">
+      <span class="em">☀️</span><span class="t">Lunes 30 · Día completo<small>Notre-Dame, Sainte-Chapelle, Louvre, Montmartre</small></span>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg>
+    </button>
+  </div>
+
+  <h2 class="h2">Tu hotel</h2>
+  <div class="pad">
+    <div class="card">
+      <div class="eyebrow">Adagio Paris Tour Eiffel</div>
+      <p style="font-weight:800;font-size:1.08rem;margin-top:2px">14 rue du Théâtre, 75015 París</p>
+      <p class="muted" style="margin-top:8px">
+        <span class="line l6">6</span> Bir-Hakeim o Dupleix · 5 min a pie<br>
+        <span class="line l10">10</span> Charles Michels · 5 min a pie<br>
+        <span class="line lc">C</span> Champ de Mars–Tour Eiffel · 10 min a pie
+      </p>
+      <div class="acts">
+        <a class="btn pri" data-home>🧭 Llévame al hotel</a>
+        <button class="btn" id="taxiBtn">🚕 Enseñar al taxista</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= DÍA 1 ================= -->
+<section id="d1">
+  <div class="top">
+    <h1>🌙 Domingo 29 · París de noche</h1>
+    <p id="d1sub">Empiezas a las 17:30 desde el hotel</p>
+    <div class="bar"><i id="d1bar"></i></div>
+    <div class="seg"><button data-t="d1">Domingo 29</button><button data-t="d2">Lunes 30</button></div>
+    <button class="planchip" data-ai="plans">📋 <span class="pname">Plan original</span> · Cambiar</button>
+  </div>
+  <div class="pad basewarn" style="margin-top:14px"><div class="warn">El Museo de Orsay cierra a las 18:00 y los lunes no abre, así que queda fuera. El plan de hoy es todo nocturno.</div></div>
+  <div class="tl" id="day1"></div>
+</section>
+
+<!-- ================= DÍA 2 ================= -->
+<section id="d2">
+  <div class="top">
+    <h1>☀️ Lunes 30 · Los imprescindibles</h1>
+    <p id="d2sub">Sal del hotel a las 08:15</p>
+    <div class="bar"><i id="d2bar"></i></div>
+    <div class="seg"><button data-t="d1">Domingo 29</button><button data-t="d2">Lunes 30</button></div>
+    <button class="planchip" data-ai="plans">📋 <span class="pname">Plan original</span> · Cambiar</button>
+  </div>
+  <div class="pad basewarn" style="margin-top:14px"><div class="warn">⚠️ El Louvre avisa de que el <b>lunes 30/11 puede abrir más tarde y tener salas cerradas</b>. Míralo en su web la noche anterior, antes de reservar.</div></div>
+  <div class="tl" id="day2"></div>
+</section>
+
+<!-- ================= ASISTENTE ================= -->
+<section id="ai">
+  <div class="top">
+    <div class="aihead">
+      <div><h1>✨ Tu asistente</h1><p>Escribe, habla o envía una foto</p></div>
+      <span style="display:flex;gap:8px">
+        <button class="chip" data-ai="new">＋ Nueva</button>
+        <button class="chip" data-ai="cfg" aria-label="Ajustes del asistente">⚙️</button>
+      </span>
+    </div>
+  </div>
+  <div class="chat" id="chat"></div>
+  <div class="composer"><div>
+    <div class="vbar" id="vbar" hidden><span>🔊 Leyendo la respuesta…</span><button data-ai="stop">Parar</button></div>
+    <div class="attach" id="attach" hidden><img id="attachImg" alt="Foto adjunta"><button data-ai="unattach" aria-label="Quitar la foto">✕</button></div>
+    <div class="crow">
+      <button class="rnd" data-ai="photo" aria-label="Enviar una foto">📷</button>
+      <textarea id="q" rows="1" placeholder="Pregunta algo…" aria-label="Tu pregunta"></textarea>
+      <button class="rnd" data-ai="mic" aria-label="Preguntar por voz">🎙️</button>
+      <button class="rnd pri" data-ai="send" id="sendBtn" aria-label="Enviar">➤</button>
+    </div>
+  </div></div>
+</section>
+
+<!-- ================= BILLETES ================= -->
+<section id="tix">
+  <div class="top"><h1>🎫 Billetes</h1><p>Precios oficiales de 2026</p></div>
+
+  <h2 class="h2">¿Qué me compensa hoy?</h2>
+  <div class="pad">
+    <div class="card">
+      <div class="stepper"><span><b>Viajes en metro o RER</b><br><span class="muted">2,55 € cada uno</span></span>
+        <span class="ctl"><button data-step="m" data-d="-1" aria-label="Menos viajes en metro">−</button><output id="nm">3</output><button data-step="m" data-d="1" aria-label="Más viajes en metro">+</button></span></div>
+      <div class="stepper"><span><b>Viajes en bus</b><br><span class="muted">2,05 € cada uno</span></span>
+        <span class="ctl"><button data-step="b" data-d="-1" aria-label="Menos viajes en bus">−</button><output id="nb">0</output><button data-step="b" data-d="1" aria-label="Más viajes en bus">+</button></span></div>
+      <div class="result" id="calc"></div>
+    </div>
+  </div>
+
+  <h2 class="h2">Tipos de billete</h2>
+  <div class="pad"><div class="card">
+    <div class="price"><div><b>Ticket Metro-Train-RER</b><small>1 viaje en metro y RER con transbordos. No vale para el bus.</small></div><span class="p">2,55 €</span></div>
+    <div class="price"><div><b>Ticket Bus-Tram</b><small>1 viaje en bus o tranvía. No vale para el metro.</small></div><span class="p">2,05 €</span></div>
+    <div class="price"><div><b>Navigo Jour</b><small>Viajes ilimitados un día, todas las zonas, sin aeropuertos.</small></div><span class="p">12,30 €</span></div>
+    <div class="price"><div><b>Paris Visite 1 día</b><small>Ilimitado con aeropuertos. Para este plan no compensa.</small></div><span class="p">30,60 €</span></div>
+    <div class="price"><div><b>Ticket Aeropuertos</b><small>Trayecto a CDG u Orly en metro o RER.</small></div><span class="p">14 €</span></div>
+  </div></div>
+
+  <h2 class="h2">Cómo comprarlos</h2>
+  <div class="pad"><div class="card steps">
+    <div class="step"><p><b>En el móvil.</b> Instala la app <b>Bonjour RATP</b> o <b>Île-de-France Mobilités</b>, compra los billetes y pasa el teléfono por el torniquete. Necesitas tener el NFC activado.</p></div>
+    <div class="step"><p><b>O con tarjeta Navigo Easy (2 €).</b> Se compra en la taquilla o en las máquinas de Bir-Hakeim, Trocadéro o Champ de Mars y se recarga con billetes. Las máquinas tienen menú en español y aceptan tarjeta.</p></div>
+    <div class="step"><p><b>Valida siempre.</b> También en el bus y en los transbordos de RER. Guarda la tarjeta hasta salir: la multa ronda los 50 €.</p></div>
+  </div>
+  <div class="acts">
+    <a class="btn" href="https://www.ratp.fr/en/titres-et-tarifs/ticket-metro-train-rer" target="_blank" rel="noopener">Ticket metro (RATP)</a>
+    <a class="btn" href="https://www.bonjour-ratp.fr/en/titres-tarifs/forfait-navigo-jour/" target="_blank" rel="noopener">Navigo Jour</a>
+    <a class="btn wide" href="https://www.bonjour-ratp.fr/en/actualites/articles/tarifs-forfaits-navigo-2026/" target="_blank" rel="noopener">Ver todas las tarifas 2026</a>
+  </div></div>
+
+  <h2 class="h2">Entradas a monumentos</h2>
+  <div class="pad"><div class="card">
+    <div class="price"><div><b>Torre Eiffel</b><small>Cima en ascensor 36,70 € · Escaleras + ascensor 28 €</small></div><a class="btn red" href="https://www.toureiffel.paris/fr/tarifs-horaires" target="_blank" rel="noopener">Reservar</a></div>
+    <div class="price"><div><b>Arco del Triunfo</b><small>Azotea 16 € · Gratis menores de 18</small></div><a class="btn red" href="https://www.paris-arc-de-triomphe.fr/" target="_blank" rel="noopener">Reservar</a></div>
+    <div class="price"><div><b>Louvre</b><small>22 € UE · 32 € resto · Con hora</small></div><a class="btn red" href="https://www.louvre.fr/en/hours-admission-directions" target="_blank" rel="noopener">Reservar</a></div>
+    <div class="price"><div><b>Sainte-Chapelle</b><small>Entrada con hora obligatoria</small></div><a class="btn red" href="https://www.sainte-chapelle.fr/" target="_blank" rel="noopener">Reservar</a></div>
+    <div class="price"><div><b>Notre-Dame</b><small>Gratis · Reserva de franja opcional</small></div><a class="btn" href="https://www.notredamedeparis.fr/" target="_blank" rel="noopener">Web</a></div>
+    <div class="price"><div><b>Sacré-Cœur</b><small>Basílica gratis</small></div><a class="btn" href="https://www.sacre-coeur-montmartre.com/" target="_blank" rel="noopener">Web</a></div>
+  </div>
+  <p class="muted" style="margin-top:10px">Precios consultados el 29/11/2026. Compra solo en las webs oficiales: se abren aquí dentro de la app.</p></div>
+</section>
+
+<!-- ================= MÁS ================= -->
+<section id="more">
+  <div class="top"><h1>🧰 Transporte y ayuda</h1><p>Líneas, enlaces oficiales y emergencias</p></div>
+
+  <h2 class="h2">Las líneas que usarás</h2>
+  <div class="pad"><div class="card">
+    <p><span class="line l6">6</span> Bir-Hakeim ⇄ Trocadéro ⇄ Étoile (Arco)</p>
+    <p style="margin-top:8px"><span class="line l1">1</span> Étoile ⇄ Campos Elíseos ⇄ Concorde ⇄ Louvre</p>
+    <p style="margin-top:8px"><span class="line lc">C</span> Champ de Mars ⇄ Alma ⇄ Orsay ⇄ Notre-Dame</p>
+    <p style="margin-top:8px"><span class="line l12">12</span> Concorde ⇄ Abbesses (Montmartre)</p>
+    <p style="margin-top:8px"><span class="line l2">2</span> Anvers (Montmartre) ⇄ Étoile</p>
+    <p style="margin-top:8px"><span class="line bus">69</span> Champ de Mars ⇄ Orsay ⇄ Louvre</p>
+    <p style="margin-top:8px"><span class="line bus">42</span> Torre Eiffel ⇄ Alma ⇄ Campos Elíseos ⇄ Opéra</p>
+    <p class="muted" style="margin-top:12px">En el metro sigue siempre la <b>dirección</b>: es el nombre de la última estación de la línea.</p>
+  </div>
+  <div class="warn" style="margin-top:12px">El RER C tiene obras con frecuencia. Si no circula, coge <span class="line l6">6</span> hasta Étoile y luego <span class="line l1">1</span>. Para Notre-Dame baja en Châtelet y camina 8 min.</div></div>
+
+  <h2 class="h2">Enlaces oficiales</h2>
+  <div class="pad"><div class="card rows">
+    <a class="row" href="https://www.ratp.fr/plans" target="_blank" rel="noopener"><span class="em">🗺️</span><span class="t">Planos de metro, RER y bus</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></a>
+    <a class="row" href="https://www.ratp.fr/infos-trafic" target="_blank" rel="noopener"><span class="em">⚠️</span><span class="t">Estado del tráfico</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></a>
+    <a class="row" href="https://www.iledefrance-mobilites.fr/" target="_blank" rel="noopener"><span class="em">🚆</span><span class="t">Île-de-France Mobilités</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></a>
+    <a class="row" href="https://www.bateaux-mouches.fr/" target="_blank" rel="noopener"><span class="em">⛴️</span><span class="t">Bateaux Mouches<small>Cruceros desde el Pont de l'Alma</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></a>
+    <a class="row" href="https://www.bateauxparisiens.com/" target="_blank" rel="noopener"><span class="em">🛥️</span><span class="t">Bateaux Parisiens<small>Cruceros desde la Torre Eiffel</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></a>
+  </div></div>
+
+  <h2 class="h2" id="sosBlock">Emergencias</h2>
+  <div class="pad">
+    <div class="sos">
+      <a class="main" href="tel:112"><b>112</b>Emergencias (toda la UE)</a>
+      <a href="tel:17"><b>17</b>Policía</a>
+      <a href="tel:15"><b>15</b>Ambulancia</a>
+      <a href="tel:18"><b>18</b>Bomberos</a>
+      <a data-search="pharmacie"><b>💊</b>Farmacia cerca</a>
+    </div>
+  </div>
+
+  <h2 class="h2">Consejos</h2>
+  <div class="pad"><div class="card"><ul class="tips">
+    <li>👜 Hay carteristas en la línea 1, Trocadéro, Montmartre y el Louvre. Lleva la mochila delante.</li>
+    <li>🚫 En Montmartre y Trocadéro no aceptes «pulseras de la amistad» ni firmes peticiones.</li>
+    <li>🕐 El metro funciona hasta las 0:40 aproximadamente de domingo a jueves.</li>
+    <li>🍽️ Para comer bien y barato pide la «formule» (menú del día) al mediodía.</li>
+  </ul></div></div>
+
+  <h2 class="h2">Frases útiles</h2>
+  <div class="pad"><div class="card">
+    <div class="phr"><b>Bonjour / Bonsoir</b><span class="muted">Buenos días / buenas tardes. Dilo siempre al entrar.</span></div>
+    <div class="phr"><b>Un ticket, s'il vous plaît</b><span class="muted">Un billete, por favor</span></div>
+    <div class="phr"><b>L'addition, s'il vous plaît</b><span class="muted">La cuenta, por favor</span></div>
+    <div class="phr"><b>Où est le métro ?</b><span class="muted">¿Dónde está el metro?</span></div>
+    <div class="phr"><b>Merci, au revoir</b><span class="muted">Gracias, adiós</span></div>
+  </div></div>
+</section>
+</main>
+
+<!-- ================= TAB BAR ================= -->
+<nav class="tabbar" aria-label="Secciones"><div>
+  <button data-t="home" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg>Inicio</button>
+  <button data-t="plan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/></svg>Plan</button>
+  <button data-t="ai" class="aib"><span class="orb"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l1.9 5.6L19.5 9.5l-5.6 1.9L12 17l-1.9-5.6L4.5 9.5l5.6-1.9zM19 15l.9 2.6 2.6.9-2.6.9L19 22l-.9-2.6-2.6-.9 2.6-.9z"/></svg></span>Asistente</button>
+  <button data-t="tix"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9V6h18v3a3 3 0 0 0 0 6v3H3v-3a3 3 0 0 0 0-6z"/><path d="M14 7v2M14 11v2M14 15v2"/></svg>Billetes</button>
+  <button data-t="more"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="14" rx="3"/><path d="M5 11h14M8 21l2-4M16 21l-2-4"/><circle cx="9" cy="14" r=".6"/><circle cx="15" cy="14" r=".6"/></svg>Ayuda</button>
+</div></nav>
+
+<div class="sheet" id="taxi" role="dialog" aria-modal="true" aria-label="Dirección del hotel">
+  <div>
+    <div class="eyebrow">Bonjour, à cette adresse s'il vous plaît</div>
+    <div class="addr">Adagio Paris Tour Eiffel<br>14 rue du Théâtre<br>75015 Paris</div>
+    <p class="muted">Enséñale esta pantalla al taxista.</p>
+    <div class="acts"><button class="btn" id="copyBtn">📋 Copiar dirección</button><button class="btn pri" id="taxiClose">Cerrar</button></div>
+  </div>
+</div>
+<div class="sheet" id="photoSheet" role="dialog" aria-modal="true" aria-label="Enviar una foto">
+  <div>
+    <h3>📷 ¿Qué quieres saber?</h3>
+    <p class="muted">Haz una foto a un monumento, un cuadro, un plato o un cartel y te cuento qué es.</p>
+    <div class="acts">
+      <button class="btn pri" data-ai="cam">📸 Hacer foto</button>
+      <button class="btn" data-ai="gal">🖼️ Elegir de la galería</button>
+      <button class="btn wide" data-ai="close">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<div class="sheet" id="cfgSheet" role="dialog" aria-modal="true" aria-label="Ajustes del asistente">
+  <div>
+    <h3>⚙️ Ajustes del asistente</h3>
+    <p class="muted">Funciona con tu propia clave de la API de Claude. Se guarda solo en este móvil.</p>
+
+    <h4>Clave API</h4>
+    <p id="keyState" style="font-weight:700;margin-bottom:8px"></p>
+    <input class="field" id="keyIn" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="sk-ant-…" aria-label="Clave API de Claude">
+    <div class="acts">
+      <button class="btn pri" data-ai="key-save">Guardar clave</button>
+      <button class="btn" data-ai="key-clear">Borrar clave</button>
+      <a class="btn wide" href="https://platform.claude.com/settings/keys" target="_blank" rel="noopener">Crear o ver mis claves en la consola de Claude</a>
+    </div>
+
+    <h4>ID del workspace (solo si te lo pide)</h4>
+    <p class="muted" style="margin-bottom:8px">Déjalo vacío salvo que el asistente te diga que tu clave no está ligada a un workspace.</p>
+    <input class="field" id="wsIn" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="ID del workspace" aria-label="ID del workspace">
+    <div class="acts"><button class="btn wide" data-ai="ws-save">Guardar ID del workspace</button></div>
+
+    <h4>Modo</h4>
+    <div class="acts" style="margin-top:0">
+      <button class="btn" data-ai="mode" data-m="fast">⚡ Rápido<br><small style="font-weight:500">Opus veloz · ~2–4 cént.</small></button>
+      <button class="btn" data-ai="mode" data-m="eco">💰 Ahorro<br><small style="font-weight:500">Opus normal · mitad de precio</small></button>
+    </div>
+
+    <h4>Opciones</h4>
+    <label class="tog"><input type="checkbox" data-cfg="web"><span>Búsqueda web en directo<small>Horarios de hoy, huelgas, precios. Cada búsqueda cuesta alrededor de 1 céntimo.</small></span></label>
+    <label class="tog"><input type="checkbox" data-cfg="tts"><span>Leer las respuestas en voz alta<small>Las preguntas hechas por voz se leen siempre.</small></span></label>
+    <label class="tog"><input type="checkbox" data-cfg="loop"><span>Conversación manos libres<small>Tras cada respuesta hablada vuelve a escucharte.</small></span></label>
+    <label class="tog"><input type="checkbox" data-cfg="loc"><span>Usar mi ubicación<small>Para preguntas como «¿qué hay cerca?». Se envía a Claude con tu pregunta.</small></span></label>
+
+    <h4>Gasto estimado</h4>
+    <p><b id="spent">0,00 $</b> <span class="muted">desde el último reinicio. Es una estimación; el dato real está en la consola.</span></p>
+    <div class="acts">
+      <button class="btn" data-ai="spent-reset">Poner a cero</button>
+      <button class="btn pri" data-ai="close">Hecho</button>
+    </div>
+  </div>
+</div>
+<div class="sheet" id="plansSheet" role="dialog" aria-modal="true" aria-label="Mis planes">
+  <div>
+    <h3>📋 Mis planes</h3>
+    <p class="muted">Pide al asistente que cambie tu plan o que te haga uno nuevo. Aquí eliges cuál ves en la app. El plan original no se borra nunca.</p>
+    <div id="plansList"></div>
+    <div class="acts">
+      <button class="btn wide" data-ai="plan-ask">✨ Pedir cambios o un plan nuevo al asistente</button>
+      <button class="btn pri wide" data-ai="close">Hecho</button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ===================== Datos ===================== */
+const HOTEL="Adagio Paris Tour Eiffel, 14 Rue du Théâtre, 75015 Paris";
+const gm={
+  // Con origen fijo: se ve dentro de la app. Sin origen: usa el GPS en la app de Google Maps.
+  route:(o,d,mode)=>"https://www.google.com/maps/dir/?api=1&origin="+encodeURIComponent(o)+"&destination="+encodeURIComponent(d)+"&travelmode="+(mode||"transit"),
+  here:(d)=>"https://www.google.com/maps/dir/?api=1&destination="+encodeURIComponent(d)+"&travelmode=transit",
+  search:q=>"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(q)
+};
+const L=(n,c)=>`<span class="line ${c}">${n}</span>`;
+const M6=L(6,"l6"),M1=L(1,"l1"),M2=L(2,"l2"),M12=L(12,"l12"),RC=L("C","lc"),B42=L(42,"bus"),B69=L(69,"bus");
+
+const BASE_STOPS=[
+ {id:"d1a",day:1,start:"17:45",dur:70,ico:"🗼",tag:"A pie 12 min",title:"Torre Eiffel y Campo de Marte",sum:"Abierta hasta las 23:00",
+  text:"Si quieres subir, la torre abre hasta las 23:00 aproximadamente y la última subida a la cima es hacia las 22:30. Reserva en la web oficial para evitar la cola. Hasta el 10 de enero está la terraza de Navidad «Un hiver en musique».",
+  go:["Sal del hotel y camina por la avenue de Suffren hasta el pie de la torre (1 km)."],
+  back:["A pie 12 min, o "+M6+" desde Bir-Hakeim."],
+  from:HOTEL,to:"Tour Eiffel, Paris",mode:"walking",links:[["🎫 Entradas","https://www.toureiffel.paris/fr/tarifs-horaires"]]},
+ {id:"d1b",day:1,start:"19:00",dur:30,ico:"✨",tag:"A pie 10 min",title:"Trocadéro: la torre centelleando",sum:"A las horas en punto, 5 minutos de destellos",
+  text:"Cruza el Pont d'Iéna y sube a la explanada del Palais de Chaillot. A cada hora en punto, ya de noche, la torre centellea 5 minutos. Colócate aquí a las 19:00 o a las 20:00: es la mejor foto de París.",
+  go:["Desde la torre, cruza el Sena por el Pont d'Iéna.","Sube las escaleras hasta la explanada."],
+  back:[M6+" desde <b>Trocadéro</b>, dirección Nation, hasta <b>Bir-Hakeim</b> (2 paradas).","6 min a pie hasta el hotel."],
+  from:"Tour Eiffel, Paris",to:"Place du Trocadéro, Paris",mode:"walking"},
+ {id:"d1c",day:1,start:"19:20",dur:60,ico:"🏛️",tag:"Metro 10 min",title:"Arco del Triunfo",sum:"Azotea abierta hasta las 22:30 · 16 €",
+  text:"Desde la azotea ves los Campos Elíseos iluminados y la torre. Abre hasta las 22:30 y el último acceso es 45 minutos antes. Son 284 escalones.",
+  go:[M6+" desde <b>Trocadéro</b>, dirección <b>Charles de Gaulle–Étoile</b> (3 paradas, final de línea).","Sal por «Avenue des Champs-Élysées».","Entra al arco por el paso subterráneo. Nunca cruces la rotonda."],
+  back:[M6+" desde <b>Charles de Gaulle–Étoile</b>, dirección <b>Nation</b>, hasta <b>Bir-Hakeim</b> (5 paradas)."],
+  from:"Place du Trocadéro, Paris",to:"Arc de Triomphe, Paris",links:[["🎫 Entradas","https://www.paris-arc-de-triomphe.fr/"]]},
+ {id:"d1d",day:1,start:"20:30",dur:120,ico:"🎄",tag:"A pie",title:"Campos Elíseos y cena",sum:"Luces de Navidad hasta la Concorde",
+  text:"Baja la avenida andando hacia la Concorde: son unos 2 km con las luces de Navidad. Para cenar, las calles laterales como la rue Marbeuf o la rue de Ponthieu salen más baratas que la avenida.",
+  go:["Desde el arco, baja por la avenida en dirección a la noria de la Concorde."],
+  back:[M1+" desde <b>Franklin D. Roosevelt</b>, dirección La Défense, hasta <b>Charles de Gaulle–Étoile</b>.","Cambia a "+M6+", dirección Nation, hasta <b>Bir-Hakeim</b>.","Alternativa sin transbordo: bus "+B42+" hasta Champ de Mars."],
+  from:"Arc de Triomphe, Paris",to:"Place de la Concorde, Paris",mode:"walking"},
+ {id:"d1e",day:1,start:"21:00",dur:70,ico:"⛴️",tag:"Opcional · 1 h",title:"Crucero nocturno por el Sena",sum:"En lugar de la cena larga",optional:true,
+  text:"Es la forma más cómoda de ver París iluminado. Bateaux Mouches sale del Pont de l'Alma y Bateaux Parisiens del pie de la Torre Eiffel, al lado del hotel. Consulta la hora de salida en sus webs.",
+  go:["Desde los Campos Elíseos baja por la avenue George V hasta el Pont de l'Alma (15 min a pie).","O coge el bus "+B42+" hasta Alma-Marceau."],
+  back:[RC+" desde <b>Pont de l'Alma</b> hasta <b>Champ de Mars–Tour Eiffel</b> (1 parada).","O 25 min a pie por la orilla del río."],
+  from:"Avenue des Champs-Élysées, Paris",to:"Bateaux Mouches, Port de la Conférence, Paris",
+  links:[["Bateaux Mouches","https://www.bateaux-mouches.fr/"],["Bateaux Parisiens","https://www.bateauxparisiens.com/"]]},
+
+ {id:"d2a",day:2,start:"08:30",dur:70,ico:"⛪",tag:"RER 10 min",title:"Notre-Dame de París",sum:"Gratis · Menos cola a primera hora",
+  text:"La entrada es gratuita y entre semana abre a las 7:50. A primera hora hay mucha menos cola. En la web oficial puedes reservar una franja horaria gratis.",
+  go:["Camina 10 min hasta la estación <b>Champ de Mars–Tour Eiffel</b>.",RC+" en el andén dirección <b>centro / Paris-Austerlitz</b>. No cojas el de Versailles.","Baja en <b>Saint-Michel Notre-Dame</b> (4 paradas, 10 min). Comprueba en la pantalla que el tren para ahí."],
+  back:[RC+" desde <b>Saint-Michel Notre-Dame</b> hasta <b>Champ de Mars–Tour Eiffel</b>."],
+  from:HOTEL,to:"Cathédrale Notre-Dame de Paris",links:[["Web oficial","https://www.notredamedeparis.fr/"]]},
+ {id:"d2b",day:2,start:"09:45",dur:60,ico:"🌈",tag:"A pie 5 min",title:"Sainte-Chapelle",sum:"Entrada con hora: resérvala antes",
+  text:"Tiene las vidrieras góticas más espectaculares de París. En invierno abre de 9:00 a 17:00. La entrada va con hora, así que resérvala en la web oficial la noche anterior. Hay control de seguridad en el Palacio de Justicia.",
+  go:["Desde Notre-Dame, camina por la rue de Lutèce hasta el boulevard du Palais."],
+  back:[RC+" desde <b>Saint-Michel Notre-Dame</b> hasta <b>Champ de Mars–Tour Eiffel</b>."],
+  from:"Cathédrale Notre-Dame de Paris",to:"Sainte-Chapelle, Paris",mode:"walking",links:[["🎫 Entradas","https://www.sainte-chapelle.fr/"]]},
+ {id:"d2c",day:2,start:"11:00",dur:180,ico:"🖼️",tag:"A pie 15 min",title:"Museo del Louvre",sum:"Lunes de 9:00 a 18:00 · Calcula 3 horas",
+  text:"Abre los lunes de 9:00 a 18:00 y cierra los martes. Hay que reservar hora en la web oficial. Imprescindibles: la Gioconda, la Victoria de Samotracia, la Venus de Milo y los apartamentos de Napoleón III.",
+  go:["Desde la Sainte-Chapelle, camina hasta el <b>Pont Neuf</b> y cruza el Sena.","Sigue por la orilla derecha hasta la pirámide."],
+  back:[M1+" desde <b>Palais Royal–Musée du Louvre</b>, dirección La Défense, hasta <b>Charles de Gaulle–Étoile</b>.","Cambia a "+M6+", dirección Nation, hasta <b>Bir-Hakeim</b>.","Alternativa sin transbordo: bus "+B69+" hasta Champ de Mars."],
+  from:"Sainte-Chapelle, Paris",to:"Musée du Louvre, Paris",mode:"walking",links:[["🎫 Entradas","https://www.louvre.fr/en/hours-admission-directions"]]},
+ {id:"d2d",day:2,start:"14:00",dur:80,ico:"🌳",tag:"A pie",title:"Comida y Jardín de las Tullerías",sum:"Paseo hasta la Concorde",
+  text:"Sal del Louvre por la pirámide y cruza el jardín de las Tullerías hasta la Place de la Concorde, con el obelisco y la noria. Para comer, busca por la rue Saint-Honoré.",
+  go:["Desde la pirámide, camina recto por el jardín hacia el obelisco."],
+  back:[M1+" desde <b>Concorde</b> hasta <b>Charles de Gaulle–Étoile</b>, y luego "+M6+" hasta <b>Bir-Hakeim</b>."],
+  from:"Musée du Louvre, Paris",to:"Place de la Concorde, Paris",mode:"walking"},
+ {id:"d2e",day:2,start:"15:30",dur:150,ico:"🎨",tag:"Metro 15 min",title:"Montmartre y Sacré-Cœur",sum:"Atardecer sobre París a las 16:55",
+  text:"El sol se pone hacia las 16:55. Sube a la escalinata del Sacré-Cœur para ver todo París; la basílica es gratis. Después pasea por la Place du Tertre, la rue de l'Abreuvoir y el Muro de los Te Quiero, junto a la Place des Abbesses.",
+  go:[M12+" desde <b>Concorde</b>, dirección <b>Mairie d'Aubervilliers</b>, hasta <b>Abbesses</b> (7 paradas).","Es la estación más profunda de París: sube en ascensor.","Camina 8 min cuesta arriba, o coge el funicular con un billete de metro."],
+  back:[M2+" desde <b>Anvers</b>, dirección <b>Porte Dauphine</b>, hasta <b>Charles de Gaulle–Étoile</b>.","Cambia a "+M6+", dirección <b>Nation</b>, hasta <b>Bir-Hakeim</b>.","Todo con un solo billete, unos 30 min."],
+  from:"Place de la Concorde, Paris",to:"Basilique du Sacré-Cœur de Montmartre",links:[["Web oficial","https://www.sacre-coeur-montmartre.com/"]]},
+ {id:"d2f",day:2,start:"18:30",dur:120,ico:"🍷",tag:"Opcional",title:"Cena en Montmartre",sum:"Bistrós en la rue des Abbesses y la rue Lepic",optional:true,
+  text:"Hay bistrós con mucho ambiente en la rue des Abbesses y la rue Lepic. Para volver, pulsa «Volver al hotel» en Inicio y tendrás la ruta exacta desde donde estés.",
+  go:["Baja andando desde el Sacré-Cœur hacia la Place des Abbesses."],
+  back:[M2+" desde <b>Anvers</b> o <b>Blanche</b> hasta <b>Charles de Gaulle–Étoile</b>, y luego "+M6+" hasta <b>Bir-Hakeim</b>."],
+  from:"Basilique du Sacré-Cœur de Montmartre",to:"Rue des Abbesses, Paris",mode:"walking"}
+];
+
+/* ===================== Planes =====================
+   Las paradas se guardan como texto con marcas sencillas, que es también lo que
+   escribe el asistente: {M6} metro, {RERC} RER, {B42} bus y **negrita**. */
+const escH=s=>String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+const toMarks=x=>String(x||"").replace(/<span class="line (\w+)">([^<]*)<\/span>/g,(_,c,n)=>c==="bus"?"{B"+n+"}":c==="lc"?"{RER"+n+"}":"{M"+n+"}")
+  .replace(/<b>([\s\S]*?)<\/b>/g,"**$1**").replace(/<[^>]+>/g,"");
+const METRO_C={1:"l1",2:"l2",6:"l6",10:"l10",12:"l12"};
+const rich=x=>escH(x).replace(/\*\*([^*]+)\*\*/g,"<b>$1</b>")
+  .replace(/\{(RER|M|B)\s?([0-9A-Za-z]{1,4})\}/g,(_,t,n)=>`<span class="line ${t==="B"?"bus":t==="RER"?"lc":(METRO_C[n]||"lx")}">${n}</span>`);
+const safeUrl=u=>/^https:\/\/[^\s"'<>]+$/.test(String(u||""))?u:null;
+const BASE_PLAN={id:"base",name:"Plan original",stops:BASE_STOPS.map(s=>Object.assign({},s,{text:toMarks(s.text),go:s.go.map(toMarks),back:s.back.map(toMarks)}))};
+let plans=[], PLAN=BASE_PLAN, STOPS=BASE_PLAN.stops;
+const planById=id=>id==="base"?BASE_PLAN:plans.find(p=>p.id===id);
+// Convierte lo que propone el asistente en paradas válidas para la app.
+function normStops(list){
+  const seen={}, arr=x=>(Array.isArray(x)?x:x?[x]:[]).map(v=>String(v)).filter(Boolean);
+  return (Array.isArray(list)?list:[]).map((s,i)=>{
+    s=s||{}; const day=+s.day===2?2:1, m=String(s.start||"").match(/(\d{1,2})[:.h](\d{2})/);
+    let id=String(s.id||"").replace(/[^\w-]/g,"").slice(0,24);
+    if(!id||seen[id]) id="x"+Date.now().toString(36)+i; seen[id]=1;
+    return {id,day,start:m?m[1].padStart(2,"0")+":"+m[2]:"09:00",dur:Math.max(10,Math.min(600,+s.dur||60)),
+      ico:String(s.ico||"📍").slice(0,4),tag:String(s.tag||""),title:String(s.title||"Parada"),sum:String(s.sum||""),text:String(s.text||""),
+      go:arr(s.go),back:arr(s.back),from:String(s.from||HOTEL),to:String(s.to||s.title||""),mode:s.mode==="walking"?"walking":undefined,
+      optional:!!s.optional,links:(Array.isArray(s.links)?s.links:[]).map(l=>Array.isArray(l)?l:[l&&l.label,l&&l.url]).filter(l=>l[0]&&safeUrl(l[1])).map(l=>[String(l[0]),l[1]])};
+  }).filter(s=>s.title).sort((a,b)=>a.day-b.day||a.start.localeCompare(b.start));
+}
+
+/* ===================== Estado ===================== */
+const store={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+plans=store.get("plans",[]).filter(p=>p&&p.id&&Array.isArray(p.stops));
+PLAN=planById(store.get("planActive","base"))||BASE_PLAN; STOPS=PLAN.stops;
+function setPlan(id){PLAN=planById(id)||BASE_PLAN; STOPS=PLAN.stops; store.set("planActive",PLAN.id); setOpen(""); renderAll()}
+function savePlans(){store.set("plans",plans)}
+let done=store.get("done",{}), openId=store.get("open","");
+const setOpen=id=>{openId=id;store.set("open",id)};
+const $=s=>document.querySelector(s), $$=s=>document.querySelectorAll(s);
+const when=s=>{const p=s.start.split(":");return new Date(2026,10,s.day===1?29:30,+p[0],+p[1])};
+function nextStop(){
+  const now=Date.now(), pend=STOPS.filter(s=>!done[s.id]&&!s.optional);
+  return pend.find(s=>when(s).getTime()+s.dur*60000>now)||pend[0]||null;
+}
+function whenLabel(s){
+  const now=new Date(), w=when(s);
+  if(now>=w && now.getTime()<w.getTime()+s.dur*60000) return "Ahora";
+  if(now.toDateString()===w.toDateString()) return (now<w?"Hoy a las ":"Pendiente · ")+s.start;
+  return (s.day===1?"Domingo ":"Lunes ")+s.start;
+}
+const CHEV='<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg>';
+
+/* ===================== Render ===================== */
+function renderDay(day){
+  const list=STOPS.filter(s=>s.day===day), nx=nextStop(), open=openId;
+  $("#day"+day).innerHTML=list.map((s,i)=>`
+  <article class="stop ${done[s.id]?"done":""} ${nx&&nx.id===s.id?"now":""} ${open===s.id?"open":""}" id="s-${s.id}">
+    <button class="stop-head" data-toggle="${s.id}" aria-expanded="${open===s.id}">
+      <span class="num">${done[s.id]?"✓":escH(s.ico)}</span>
+      <span class="hd">
+        <span class="when">${s.start}${s.tag?" · "+escH(s.tag):""}${nx&&nx.id===s.id?'<span class="badge">SIGUIENTE</span>':""}</span>
+        <span class="ttl">${escH(s.title)}</span>
+        <span class="sum">${escH(s.sum)}</span>
+      </span>${CHEV}
+    </button>
+    <div class="stop-body"><div><div class="inner">
+      <p>${rich(s.text)}</p>
+      ${s.go.length?`<div class="leg"><h4>🚶 Cómo llegar</h4><ol>${s.go.map(x=>`<li>${rich(x)}</li>`).join("")}</ol></div>`:""}
+      ${s.back.length?`<div class="leg"><h4>🏨 Volver al hotel desde aquí</h4><ol>${s.back.map(x=>`<li>${rich(x)}</li>`).join("")}</ol></div>`:""}
+      <div class="acts">
+        <a class="btn pri" href="${gm.route(s.from,s.to,s.mode)}" target="_blank" rel="noopener">🗺️ Ver ruta</a>
+        <a class="btn" href="${gm.here(s.to)}" target="_blank" rel="noopener">📍 Desde mi ubicación</a>
+        ${(s.links||[]).filter(l=>safeUrl(l[1])).map(l=>`<a class="btn red" href="${escH(l[1])}" target="_blank" rel="noopener">${escH(l[0])}</a>`).join("")}
+        <button class="btn wide" data-ai="about" data-id="${s.id}">✨ Preguntar al asistente por este sitio</button>
+        <button class="btn ${done[s.id]?"ok":""} wide" data-done="${s.id}">${done[s.id]?"✓ Visitado · tocar para desmarcar":"Marcar como visitado"}</button>
+      </div>
+    </div></div></div>
+  </article>`).join("")||`<div class="pad"><p class="muted">Este plan no tiene paradas este día. Pídele al asistente que añada alguna.</p></div>`;
+  const main=list.filter(s=>!s.optional), n=main.filter(s=>done[s.id]).length;
+  $("#d"+day+"bar").style.width=(main.length?100*n/main.length:0)+"%";
+  const sec=$("#d"+day), base=PLAN.id==="base";
+  if(!sec.dataset.h1){sec.dataset.h1=sec.querySelector("h1").textContent; sec.dataset.sub=$("#d"+day+"sub").textContent}
+  sec.querySelector("h1").textContent=base?sec.dataset.h1:(day===1?"🌙 Domingo 29":"☀️ Lunes 30")+" · "+PLAN.name;
+  $("#d"+day+"sub").textContent=base?sec.dataset.sub:list.length?"Primera parada a las "+list[0].start+" · "+list.length+(list.length===1?" parada":" paradas"):"Sin paradas";
+  sec.querySelector(".basewarn").hidden=!base;
+  $$(".pname").forEach(e=>e.textContent=PLAN.name);
+}
+function renderHome(){
+  const nx=nextStop(), main=STOPS.filter(s=>!s.optional), n=main.filter(s=>done[s.id]).length, pct=main.length?Math.round(100*n/main.length):0;
+  const prog=`<div class="prog"><span>Tu viaje</span><span>${n} de ${main.length} visitados</span></div><div class="bar"><i style="width:${pct}%"></i></div>`;
+  $("#nextCard").innerHTML = nx ? `
+    <span class="big">${escH(nx.ico)}</span>
+    <div class="eyebrow">Siguiente parada · ${whenLabel(nx)}</div>
+    <h3>${escH(nx.title)}</h3>
+    <p class="muted">${escH([nx.tag,nx.sum].filter(Boolean).join(" · "))}</p>
+    <div class="acts">
+      <a class="btn pri" href="${gm.route(nx.from,nx.to,nx.mode)}" target="_blank" rel="noopener">🗺️ Ver ruta</a>
+      <button class="btn" data-open="${nx.id}">Cómo llegar</button>
+    </div>${prog}`
+  : `<span class="big">🎉</span><div class="eyebrow">Plan completado</div><h3>¡Has visto todo París!</h3><p class="muted">Solo queda volver al hotel y descansar.</p>${prog}`;
+}
+function renderAll(){renderDay(1);renderDay(2);renderHome()}
+
+/* ===================== Navegación ===================== */
+let tab="home", planTab=store.get("day",null);
+function planDefault(){const d=new Date();return d.getFullYear()===2026&&d.getMonth()===10&&d.getDate()>=30?"d2":"d1"}
+function show(t,opt){
+  if(t==="plan") t=planTab||planDefault();
+  const isDay=t==="d1"||t==="d2";
+  if(isDay){planTab=t;store.set("day",t)}
+  tab=t;
+  $$("main section").forEach(s=>s.classList.toggle("on",s.id===t));
+  $$(".tabbar button").forEach(b=>b.classList.toggle("on",b.dataset.t===t||(b.dataset.t==="plan"&&isDay)));
+  $$(".seg button").forEach(b=>b.classList.toggle("on",b.dataset.t===t));
+  if(t==="ai") aiEnter(); else if(!(opt&&opt.keep)) window.scrollTo(0,0);
+}
+function openStop(id){
+  const s=STOPS.find(x=>x.id===id); if(!s) return;
+  setOpen(id); renderDay(1); renderDay(2); show("d"+s.day,{keep:true});
+  requestAnimationFrame(()=>{const el=$("#s-"+id); if(el) window.scrollTo({top:el.getBoundingClientRect().top+window.scrollY-110,behavior:"smooth"})});
+}
+// El botón Atrás de Android llama a esto: vuelve a Inicio antes de salir de la app.
+window.appBack=function(){
+  const sh=$(".sheet.on"); if(sh){sh.classList.remove("on");return true}
+  if(tab!=="home"){show("home");return true}
+  return false;
+};
+function toast(msg){const t=$("#toast");t.textContent=msg;t.classList.add("on");clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove("on"),1800)}
+
+document.addEventListener("click",e=>{
+  const el=e.target.closest("[data-t],[data-go],[data-toggle],[data-done],[data-open],[data-step],[data-ai]"); if(!el) return;
+  if(el.dataset.ai) return aiAction(el.dataset.ai,el);
+  if(el.dataset.t) return show(el.dataset.t);
+  if(el.dataset.go){show(el.dataset.go); if(el.dataset.scroll){const x=document.getElementById(el.dataset.scroll); setTimeout(()=>x.scrollIntoView({behavior:"smooth",block:"start"}),60)} return}
+  if(el.dataset.open) return openStop(el.dataset.open);
+  if(el.dataset.toggle){
+    const id=el.dataset.toggle, art=el.closest(".stop"), was=art.classList.contains("open");
+    $$(".stop.open").forEach(a=>{a.classList.remove("open");a.querySelector(".stop-head").setAttribute("aria-expanded","false")});
+    if(!was){art.classList.add("open");el.setAttribute("aria-expanded","true")}
+    setOpen(was?"":id); return;
+  }
+  if(el.dataset.done){
+    const id=el.dataset.done; done[id]=!done[id]; store.set("done",done);
+    if(done[id]){setOpen("");toast("✓ Marcado como visitado")}
+    renderAll(); return;
+  }
+  if(el.dataset.step){
+    const k=el.dataset.step==="m"?"nm":"nb", o=$("#"+k);
+    o.value=Math.max(0,Math.min(12,(+o.value)+(+el.dataset.d))); calc(); return;
+  }
+});
+
+/* ===================== Calculadora de billetes ===================== */
+function calc(){
+  const m=+$("#nm").value, b=+$("#nb").value, single=m*2.55+b*2.05, pass=12.30, f=x=>x.toFixed(2).replace(".",",")+" €";
+  store.set("calc",[m,b]);
+  $("#calc").innerHTML = (m+b===0) ? "Sin viajes hoy: no necesitas billete.<small>Todo el plan de la tarde se puede hacer a pie.</small>"
+   : single<=pass ? `Compra billetes sueltos: ${f(single)}<small>El pase Navigo Jour cuesta ${f(pass)}. Te ahorras ${f(pass-single)}.</small>`
+   : `Compra el pase Navigo Jour: ${f(pass)}<small>Los billetes sueltos te costarían ${f(single)}. Te ahorras ${f(single-pass)}.</small>`;
+}
+
+/* ===================== Cabecera dinámica ===================== */
+function tick(){
+  const d=new Date(), h=d.getHours(), night=h>=17||h<7;
+  $("#clock").textContent="🕐 "+d.toLocaleTimeString("es-ES",{hour:"2-digit",minute:"2-digit"})+" · "+d.toLocaleDateString("es-ES",{weekday:"short",day:"numeric",month:"short"});
+  $("#hero").classList.toggle("day",!night);
+  $("#hello").textContent=(h>=18||h<5?"Bonsoir":"Bonjour")+", París";
+}
+const WX={0:["☀️","Despejado"],1:["🌤️","Poco nuboso"],2:["⛅","Nubes y claros"],3:["☁️","Nublado"],45:["🌫️","Niebla"],48:["🌫️","Niebla"],51:["🌦️","Llovizna"],53:["🌦️","Llovizna"],55:["🌦️","Llovizna"],61:["🌧️","Lluvia débil"],63:["🌧️","Lluvia"],65:["🌧️","Lluvia fuerte"],71:["🌨️","Nieve"],73:["🌨️","Nieve"],75:["🌨️","Nieve"],80:["🌦️","Chubascos"],81:["🌧️","Chubascos"],82:["⛈️","Chubascos"],95:["⛈️","Tormenta"]};
+function weather(){
+  if(!window.fetch) return;
+  fetch("https://api.open-meteo.com/v1/forecast?latitude=48.8566&longitude=2.3522&current=temperature_2m,weather_code&timezone=Europe%2FParis")
+   .then(r=>r.json()).then(j=>{
+     const c=j.current, w=WX[c.weather_code]||["🌡️",""], el=$("#weather");
+     el.textContent=w[0]+" "+Math.round(c.temperature_2m)+"°"; el.title=w[1]; el.hidden=false;
+     if(/🌧|🌦|⛈/.test(w[0])) $("#helloSub").textContent="Hoy llueve: lleva paraguas. "+w[1]+" en París.";
+   }).catch(()=>{});
+}
+
+/* ===================== Tema ===================== */
+function applyTheme(t){
+  if(t) document.documentElement.setAttribute("data-theme",t); else document.documentElement.removeAttribute("data-theme");
+  const dark=t?t==="dark":matchMedia("(prefers-color-scheme: dark)").matches;
+  $("#themeBtn").textContent=dark?"☀️":"🌙";
+}
+$("#themeBtn").onclick=()=>{
+  const cur=document.documentElement.getAttribute("data-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");
+  const nx=cur==="dark"?"light":"dark"; store.set("theme",nx); applyTheme(nx);
+};
+
+/* ===================== Hotel ===================== */
+$$("[data-home]").forEach(a=>{a.href=gm.here(HOTEL);a.target="_blank";a.rel="noopener"});
+$$("[data-search]").forEach(a=>{a.href=gm.search(a.dataset.search);a.target="_blank";a.rel="noopener"});
+$("#taxiBtn").onclick=()=>$("#taxi").classList.add("on");
+$("#taxiClose").onclick=()=>$("#taxi").classList.remove("on");
+$("#taxi").onclick=e=>{if(e.target.id==="taxi") e.target.classList.remove("on")};
+$("#copyBtn").onclick=()=>{
+  const txt="Adagio Paris Tour Eiffel, 14 rue du Théâtre, 75015 Paris";
+  const fb=()=>{const ta=document.createElement("textarea");ta.value=txt;document.body.appendChild(ta);ta.select();try{document.execCommand("copy")}catch(e){}ta.remove()};
+  if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(txt).catch(fb); else fb();
+  toast("Dirección copiada");
+};
+
+/* ===================== Asistente (API de Claude) =====================
+   La petición sale del puente nativo (window.Android): la clave API vive en el
+   almacenamiento privado de la app y nunca pasa por esta página. */
+const native=()=>!!window.Android;
+const cfg=Object.assign({mode:"fast",web:true,tts:false,loop:false,loc:false},store.get("aicfg",{}));
+delete cfg.model;   // versiones anteriores guardaban el modelo; ahora se elige por modo
+if(cfg.mode!=="eco") cfg.mode="fast";
+const modelOf=()=>"claude-opus-5-5";
+const PRICE={"claude-opus-5-5":[4,20],"claude-sonnet-5-5":[2,10]};   // $ por millón de tokens (entrada, salida)
+const AI={msgs:store.get("aimsgs",[]),busy:false,req:null,cur:null,img:null,status:"",usage:{},stop:null,err:null,
+          speakOut:false,wasVoice:false,q:0,spoken:0,loc:null};
+let spent=store.get("spent",0);
+
+function systemText(){
+  const plan=d=>STOPS.filter(s=>s.day===d).map(s=>`- ${s.start} ${s.title}${s.optional?" (opcional)":""}: ${s.sum}`).join("\n");
+  const full=JSON.stringify(STOPS.map(s=>{const o={id:s.id,day:s.day,start:s.start,dur:s.dur,ico:s.ico,tag:s.tag,title:s.title,sum:s.sum,text:s.text,go:s.go,back:s.back,from:s.from,to:s.to};
+    if(s.mode) o.mode=s.mode; if(s.optional) o.optional=true; if(s.links&&s.links.length) o.links=s.links.map(l=>({label:l[0],url:l[1]})); return o}));
+  const others=[BASE_PLAN].concat(plans).filter(p=>p.id!==PLAN.id).map(p=>"«"+p.name+"»");
+  return `Eres el asistente de viaje privado de un viajero hispanohablante que visita París el domingo 29 y el lunes 30 de noviembre de 2026. Vives dentro de su app «Guía París» y eres su guía local de confianza.
+
+Datos del viaje
+- Hotel: Adagio Paris Tour Eiffel, 14 rue du Théâtre, 75015 París. Paradas cercanas: Bir-Hakeim y Dupleix (metro 6), Charles Michels (metro 10) y Champ de Mars–Tour Eiffel (RER C).
+- Billetes en 2026: metro y RER 2,55 €; bus y tranvía 2,05 €; pase Navigo Jour 12,30 €. Se compran en la app Bonjour RATP o con una tarjeta Navigo Easy (2 €) en cualquier estación.
+- El Museo de Orsay cierra los lunes. El Louvre cierra los martes y avisó de posibles salas cerradas el lunes 30.
+
+Plan activo: «${PLAN.name}»${others.length?" (el viajero también tiene guardados: "+others.join(", ")+")":""}
+
+Plan del domingo 29
+${plan(1) || "- Sin paradas"}
+
+Plan del lunes 30
+${plan(2) || "- Sin paradas"}
+
+Plan activo completo, en el formato de la herramienta guardar_plan:
+${full}
+
+Cómo ayudar
+- Responde siempre en español, con tono cercano y directo. El viajero lee en el móvil mientras camina: empieza por la respuesta y quédate en lo que le sirve para actuar ahora (cómo llegar con línea, dirección y parada; horario; precio; cuánto se tarda). Normalmente bastan entre dos y seis frases o una lista corta. Si el tema da para más, termina ofreciendo ampliarlo en lugar de contarlo todo; da más detalle solo cuando lo pida.
+- Si recibes una foto, identifica el lugar, monumento, obra de arte, plato o cartel y cuenta lo esencial en pocas frases: qué es, un dato de su historia, en qué fijarse y un consejo práctico. Si es un cartel o un menú en francés, tradúcelo de forma breve. Si no estás seguro de qué es, dilo y explica en qué te basas.
+- Los horarios de hoy, las huelgas, los cortes de metro y los precios cambian. Busca en la web solo cuando la respuesta dependa de datos de hoy que no estén en estos datos del viaje; para historia, rutas o recomendaciones generales responde sin buscar. Una búsqueda suele bastar. Di de dónde sale el dato y, si no puedes comprobarlo, dilo en lugar de suponerlo.
+- Para las rutas, parte de la ubicación del viajero si aparece en el contexto; si no, del hotel o de la parada del plan en la que esté. Comprueba la línea, la dirección y las paradas antes de empezar a escribir: la respuesta llega al viajero según la escribes, así que no puede llevar dudas ni rectificaciones a mitad de frase.
+- Para comprar entradas, recomienda solo las webs oficiales: toureiffel.paris (Torre Eiffel), paris-arc-de-triomphe.fr (Arco del Triunfo), louvre.fr (Louvre), sainte-chapelle.fr (Sainte-Chapelle), notredamedeparis.fr (Notre-Dame), y para el transporte la app Bonjour RATP o ratp.fr. Nunca recomiendes webs de reventa, aunque aparezcan en la búsqueda.
+- La app muestra texto sencillo: usa párrafos cortos y, como mucho, listas simples y negritas. No uses tablas ni encabezados.
+- Cuando el mensaje empiece por [voz], tu respuesta se leerá en voz alta: contesta en dos a cuatro frases naturales, sin listas, sin símbolos y sin direcciones web.
+
+Cambiar el plan o crear uno nuevo
+- Si el viajero te pide cambiar el plan (mover, quitar, añadir o reordenar paradas, cambiar horas, adaptarlo a la lluvia o al cansancio) o hacer un plan distinto, usa la herramienta guardar_plan. Si solo pregunta o pide ideas sin querer cambiar nada todavía, responde sin usarla y ofrécete a cambiar el plan.
+- accion "modificar" cambia el plan activo; usa "crear" cuando pida un plan nuevo, alternativo o un plan B, o quiera conservar el actual. Ponle un nombre corto y claro, por ejemplo «Plan B lluvia» o «Lunes tranquilo».
+- Antes de llamar a la herramienta, escribe en una o tres frases qué cambias y por qué. El viajero verá la propuesta con un botón para aplicarla: no digas que ya está cambiado. Si el mensaje es [voz], dilo en una o dos frases.
+- Envía siempre el plan completo, con las paradas de los dos días, no solo las que cambian. Conserva el id y el texto de las paradas que no cambian; las paradas nuevas van sin id.
+- Solo hay dos días: day 1 es el domingo 29 y day 2 el lunes 30.
+- Haz planes realistas: respeta horarios de apertura y días de cierre, deja tiempo para los desplazamientos y para comer, y encadena las horas. En una parada nueva, from es el destino de la parada anterior del mismo día (o el hotel si es la primera) y to es la dirección o el nombre del sitio para Google Maps. mode es "walking" si se va a pie.
+- go son los pasos para llegar y back los pasos para volver al hotel desde allí, frases cortas. Sin HTML. Para las líneas usa estas marcas: {M6} metro 6, {RERC} RER C, {B42} bus 42; y **negrita** para estaciones y direcciones. En links pon solo webs oficiales.`;
+}
+
+const PLAN_TOOL={name:"guardar_plan",
+  description:"Propone al viajero un plan de viaje completo, ya sea una versión modificada del plan activo o un plan nuevo. El viajero lo ve en el chat y lo aplica con un botón.",
+  input_schema:{type:"object",properties:{
+    accion:{type:"string",enum:["modificar","crear"],description:"modificar = cambiar el plan activo; crear = guardar un plan nuevo y conservar el actual"},
+    nombre:{type:"string",description:"Nombre corto del plan"},
+    cambios:{type:"string",description:"Resumen en una frase de lo que cambia"},
+    paradas:{type:"array",description:"Todas las paradas de los dos días, en orden",items:{type:"object",properties:{
+      id:{type:"string",description:"El id de la parada si ya existía; vacío si es nueva"},
+      day:{type:"integer",enum:[1,2],description:"1 = domingo 29, 2 = lunes 30"},
+      start:{type:"string",description:"Hora de inicio HH:MM"},
+      dur:{type:"integer",description:"Duración en minutos"},
+      ico:{type:"string",description:"Un emoji"},
+      tag:{type:"string",description:"Cómo se llega, muy breve: «A pie 10 min», «Metro 15 min», «Opcional»"},
+      title:{type:"string"},
+      sum:{type:"string",description:"Una línea: horario, precio o lo esencial"},
+      text:{type:"string",description:"Dos a cuatro frases con lo que hay que saber"},
+      go:{type:"array",items:{type:"string"},description:"Pasos para llegar desde la parada anterior"},
+      back:{type:"array",items:{type:"string"},description:"Pasos para volver al hotel desde aquí"},
+      from:{type:"string",description:"Origen para Google Maps"},
+      to:{type:"string",description:"Destino para Google Maps"},
+      mode:{type:"string",enum:["walking","transit"]},
+      optional:{type:"boolean"},
+      links:{type:"array",items:{type:"object",properties:{label:{type:"string"},url:{type:"string"}},required:["label","url"]}}
+    },required:["day","start","dur","ico","title","sum","text","go","back","from","to"]}}
+  },required:["accion","nombre","paradas"]}};
+const toolNote=t=>t.state==="applied"?"El viajero ha aplicado la propuesta: ahora su plan activo es «"+(t.planName||t.input.nombre)+"».":
+  t.state==="discarded"?"El viajero ha descartado la propuesta; su plan no ha cambiado.":"El viajero todavía no ha aplicado esta propuesta.";
+
+function ctxLine(){
+  const d=new Date(), nx=nextStop();
+  let s="[Contexto automático · "+d.toLocaleString("es-ES",{weekday:"long",day:"numeric",month:"long",hour:"2-digit",minute:"2-digit"})+", hora local";
+  s+=" · Plan activo: "+PLAN.name; if(nx) s+=" · Siguiente parada del plan: "+nx.title;
+  if(cfg.loc&&AI.loc&&Date.now()-AI.loc.t<900000) s+=" · Ubicación del viajero: "+AI.loc.lat.toFixed(5)+", "+AI.loc.lon.toFixed(5)+" (precisión "+Math.round(AI.loc.acc)+" m)";
+  return s+"]";
+}
+// Historial como texto. Solo se reenvía la foto más reciente, para no pagarla en cada turno.
+function apiMessages(){
+  const src=AI.msgs.filter(m=>!m.pending&&!m.err&&(m.text||m.tool)).slice(-24);
+  while(src.length&&src[0].role!=="user") src.shift();
+  const lastImg=src.map(m=>!!m.b64).lastIndexOf(true), lastTool=src.map(m=>!!m.tool).lastIndexOf(true), out=[];
+  let openTool=null;
+  src.forEach((m,i)=>{
+    let content;
+    if(m.role==="user"){
+      const t=(m.voice?"[voz] ":"")+m.text+(m.img&&i!==lastImg?"\n[Aquí el viajero adjuntó una foto que ya no está disponible]":"")+(m.ctx?"\n\n"+m.ctx:"");
+      content=m.b64&&i===lastImg?[{type:"image",source:{type:"base64",media_type:"image/jpeg",data:m.b64}},{type:"text",text:t}]:[{type:"text",text:t}];
+      if(openTool){content.unshift({type:"tool_result",tool_use_id:openTool.id,content:toolNote(openTool)}); openTool=null}
+    } else {
+      content=m.text&&m.text.trim()?[{type:"text",text:m.text.trim()}]:[];
+      if(m.tool){
+        // Solo la última propuesta va entera: el plan activo ya está en el prompt.
+        const inp=i===lastTool?m.tool.input:{accion:m.tool.input.accion,nombre:m.tool.input.nombre,cambios:m.tool.input.cambios||"",paradas:[]};
+        content.push({type:"tool_use",id:m.tool.id,name:"guardar_plan",input:inp}); openTool=m.tool;
+      }
+    }
+    const prev=out[out.length-1];
+    if(prev&&prev.role===m.role) prev.content=prev.content.concat(content); else out.push({role:m.role,content});
+  });
+  while(out.length&&out[0].role!=="user") out.shift();
+  return out;
+}
+function buildBody(voice){
+  // Opus 5.5 siempre: en las pruebas Sonnet se equivocaba con las líneas de metro.
+  // Rápido = modo veloz de Opus (hasta 2,5x más rápido escribiendo, el doble de precio).
+  const fast=cfg.mode!=="eco";
+  const b={model:"claude-opus-5-5",max_tokens:16000,stream:true,
+    output_config:{effort:"low"},
+    fallbacks:"default",
+    system:[{type:"text",text:systemText(),cache_control:{type:"ephemeral"}}],
+    messages:apiMessages()};
+  if(fast) b.speed="fast";
+  b.tools=[PLAN_TOOL]; b.tool_choice={type:"auto",disable_parallel_tool_use:true};
+  if(cfg.web) b.tools.push({type:"web_search_20260209",name:"web_search",max_uses:2,
+    user_location:{type:"approximate",city:"Paris",region:"Île-de-France",country:"FR",timezone:"Europe/Paris"}});
+  return b;
+}
+function aiReady(){
+  if(!native()){toast("El asistente funciona dentro de la app Android");return false}
+  if(!Android.hasKey()){openCfg();toast("Primero guarda tu clave API");return false}
+  return true;
+}
+function aiSend(text,voice){
+  if(AI.busy||!aiReady()) return;
+  text=(text||"").trim(); const b64=AI.img;
+  if(!text&&!b64) return;
+  if(!text) text="¿Qué es esto? Cuéntame qué estoy viendo, su historia y qué no me debo perder.";
+  stopVoice();
+  const um={role:"user",text,ctx:ctxLine(),voice:!!voice}; if(b64){um.b64=b64;um.img=true}
+  const am={role:"assistant",text:"",sources:[],pending:true};
+  AI.msgs.push(um,am); AI.img=null; paintAttach();
+  Object.assign(AI,{busy:true,cur:am,req:"r"+Date.now(),status:"Pensando…",usage:{},stop:null,err:null,spoken:0,q:0,speakOut:!!voice||cfg.tts,wasVoice:!!voice});
+  $("#q").value=""; $("#q").style.height="";
+  renderChat();
+  if(cfg.loc) Android.locate();
+  AI.body=buildBody(voice); AI.slowRetry=false;
+  Android.chat(AI.req,JSON.stringify(AI.body));
+}
+// Eventos del stream (SSE) que reenvía el puente nativo, uno por llamada.
+window.aiData=function(id,raw){
+  if(id!==AI.req) return; let ev; try{ev=JSON.parse(raw)}catch(e){return}
+  const m=AI.cur;
+  if(ev.type==="message_start"){AI.usage=Object.assign({},ev.message&&ev.message.usage); AI.model=(ev.message&&ev.message.model)||modelOf()}
+  else if(ev.type==="content_block_start"){
+    const t=(ev.content_block||{}).type;
+    if(t==="server_tool_use"){AI.status="Buscando en la web…"; if(m.text&&!/\n$/.test(m.text)) m.text+="\n\n"}
+    else if(t==="tool_use"&&ev.content_block.name==="guardar_plan"){m.toolUse={id:ev.content_block.id,json:""}; AI.status="Preparando el plan…"}
+    else if(t==="thinking"&&!m.text) AI.status="Pensando…";
+  }
+  else if(ev.type==="content_block_delta"){
+    const d=ev.delta||{};
+    if(d.type==="text_delta"){m.text+=d.text; if(!m.toolUse) AI.status=""}
+    else if(d.type==="input_json_delta"&&m.toolUse){m.toolUse.json+=d.partial_json||""; const k=(m.toolUse.json.match(/"title"/g)||[]).length; AI.status="Preparando el plan…"+(k?" ("+k+(k===1?" parada)":" paradas)"):"")}
+    else if(d.type==="citations_delta"&&d.citation&&d.citation.url&&!m.sources.some(s=>s.url===d.citation.url)) m.sources.push({url:d.citation.url,title:d.citation.title||d.citation.url});
+  }
+  else if(ev.type==="message_delta"){ if(ev.delta&&ev.delta.stop_reason) AI.stop=ev.delta.stop_reason; if(ev.usage) Object.assign(AI.usage,ev.usage) }
+  else if(ev.type==="error"){AI.err=(ev.error&&ev.error.message)||"Error del servidor"}
+  paintCur(); if(AI.speakOut) speakFlush(false);
+};
+window.aiDone=function(id,status,err){
+  if(id!==AI.req) return; const m=AI.cur;
+  // El modo veloz tiene su propio límite: si se agota, repetimos a velocidad normal.
+  if(status===429&&AI.body&&AI.body.speed&&!m.text&&!AI.slowRetry){
+    delete AI.body.speed; AI.slowRetry=true; delete m.toolUse; AI.req="r"+Date.now(); AI.status="Pensando…"; paintCur();
+    Android.chat(AI.req,JSON.stringify(AI.body)); return;
+  }
+  AI.busy=false; AI.req=null; AI.status=""; m.pending=false;
+  if(m.toolUse){
+    const tu=m.toolUse; delete m.toolUse;
+    if(status===200&&!AI.err&&AI.stop==="tool_use"){
+      let inp=null; try{inp=JSON.parse(tu.json||"{}")}catch(e){}
+      if(inp&&Array.isArray(inp.paradas)&&inp.paradas.length) m.tool={id:tu.id,input:inp,state:"pending",base:PLAN.id};
+      else m.text+=(m.text?"\n\n":"")+"*No pude preparar el plan. Pídemelo otra vez, quizá con menos cambios a la vez.*";
+    } else if(status===200&&!AI.err) m.text+=(m.text?"\n\n":"")+"*El plan quedó a medias. Pídemelo otra vez.*";
+  }
+  if(status===-1){ if(!m.text&&!m.tool) AI.msgs.pop() }
+  else if(status!==200||AI.err){ const msg=errText(status,err||AI.err); if(m.text) m.text+="\n\n*"+msg+"*"; else {m.err=true;m.text=msg} }
+  else if(!m.text&&!m.tool){ m.err=true; m.text=AI.stop==="refusal"?"No puedo ayudarte con esa petición. Prueba a plantearla de otra forma.":"No he recibido respuesta. Inténtalo de nuevo." }
+  else if(AI.stop==="max_tokens"||AI.stop==="pause_turn") m.more=true;
+  addCost(); saveChat(); renderChat();
+  if(AI.speakOut&&!m.err&&status===200) speakFlush(true); else endVoice();
+};
+function errText(status,raw){
+  let msg=""; try{msg=JSON.parse(raw).error.message}catch(e){msg=String(raw||"")}
+  if(status===0) return "No hay conexión a Internet o no se pudo contactar con Claude.";
+  if(/anthropic-workspace-id/i.test(msg)) return "Tu clave es de organización y no está ligada a un workspace. Abre ⚙️ y pega el ID del workspace, o crea una clave dentro de un workspace en la consola de Claude.";
+  if(status===401) return "La clave API no es válida. Revísala en los ajustes (⚙️).";
+  if(status===403) return "Tu clave no tiene permiso para esta petición. "+msg;
+  if(status===429) return "Has alcanzado el límite de peticiones. Espera un momento y vuelve a intentarlo.";
+  if(/credit balance/i.test(msg)) return "Tu cuenta de la API no tiene saldo. Añade crédito en la consola de Claude.";
+  if(status>=500) return "Los servidores de Claude están saturados. Vuelve a intentarlo en unos segundos.";
+  if(/web_search/i.test(msg)) return "La búsqueda web no está disponible para tu cuenta. Desactívala en los ajustes (⚙️). Detalle: "+msg;
+  return "No se pudo completar la petición. "+msg;
+}
+function addCost(){
+  const u=AI.usage||{}, base=PRICE[AI.model]||PRICE["claude-opus-5-5"], k=(u.speed==="fast"||(AI.body&&AI.body.speed==="fast"))?2:1, p=[base[0]*k,base[1]*k];
+  const tok=((u.input_tokens||0)+(u.cache_creation_input_tokens||0)*1.25+(u.cache_read_input_tokens||0)*0.1)*p[0]+(u.output_tokens||0)*p[1];
+  spent+=tok/1e6+((u.server_tool_use&&u.server_tool_use.web_search_requests)||0)*0.01;
+  store.set("spent",spent);
+}
+function saveChat(){store.set("aimsgs",AI.msgs.filter(m=>!m.pending).slice(-40).map(m=>({role:m.role,text:m.text,img:m.img,voice:m.voice,ctx:m.ctx,err:m.err,sources:m.sources,tool:m.tool})))}
+
+/* ---- Voz: el reconocimiento y la lectura los hace Android ---- */
+let EMO; try{EMO=new RegExp("\\p{Extended_Pictographic}","gu")}catch(e){EMO=/[\u2600-\u27BF]/g}
+const plain=s=>s.replace(/```[\s\S]*?```/g," ").replace(/\[([^\]]+)\]\([^)]+\)/g,"$1").replace(/https?:\/\/\S+/g," ").replace(/^\s*(?:[-•]|\d+[.)])\s+/gm,"").replace(/[*_#`>|]/g,"").replace(EMO,"").replace(/\s+/g," ").trim();
+function speakFlush(final){
+  const t=AI.cur.text; let end=t.length;
+  if(!final){const mm=t.slice(AI.spoken).match(/^[\s\S]*[.!?…:]\s/); if(!mm) return; end=AI.spoken+mm[0].length}
+  const chunk=plain(t.slice(AI.spoken,end)); AI.spoken=end;
+  if(chunk){AI.q++; Android.speak(chunk,false); paintVoice()}
+  else if(final&&AI.q<=0) endVoice();
+}
+window.onSpeakDone=function(){AI.q=Math.max(0,AI.q-1); if(AI.q===0&&!AI.busy) endVoice()};
+function endVoice(){
+  const again=AI.wasVoice&&cfg.loop&&tab==="ai"&&native();
+  AI.speakOut=false; AI.wasVoice=false; AI.q=0; paintVoice();
+  if(again) setTimeout(startListen,350);
+}
+function stopVoice(){ if(native()) Android.stopSpeak(); AI.q=0; AI.speakOut=false; AI.wasVoice=false; paintVoice() }
+function startListen(){ if(AI.busy||!aiReady()) return; stopVoice(); Android.listen() }
+window.onVoice=function(t){ if(!t) return; show("ai"); aiSend(t,true) };
+window.onPhoto=function(b64){ if(!b64){toast("No se pudo cargar la foto");return} AI.img=b64; show("ai"); paintAttach(); toast("Foto lista: envíala o añade una pregunta") };
+window.onLocation=function(lat,lon,acc){ AI.loc=lat==null?null:{lat:lat,lon:lon,acc:acc||0,t:Date.now()} };
+
+/* ---- Pintado ---- */
+const esc=s=>s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+function md(src){
+  const inline=s=>esc(s).replace(/`([^`]+)`/g,"<code>$1</code>").replace(/\*\*([^*]+)\*\*/g,"<b>$1</b>").replace(/(^|[\s(])\*([^*\n]+)\*/g,"$1<i>$2</i>")
+    .replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g,'<a href="$2" target="_blank" rel="noopener">$1</a>');
+  let html="", list=null, para=[];
+  const flushP=()=>{if(para.length){html+="<p>"+para.join("<br>")+"</p>";para=[]}}, flushL=()=>{if(list){html+="</"+list+">";list=null}};
+  src.split("\n").forEach(line=>{
+    const ul=line.match(/^\s*[-*•]\s+(.*)/), ol=line.match(/^\s*\d+[.)]\s+(.*)/), h=line.match(/^#{1,6}\s+(.*)/);
+    if(ul||ol){flushP(); const k=ul?"ul":"ol"; if(list!==k){flushL();html+="<"+k+">";list=k} html+="<li>"+inline((ul||ol)[1])+"</li>"}
+    else if(!line.trim()){flushP();flushL()}
+    else{flushL(); para.push(h?"<b>"+inline(h[1])+"</b>":inline(line))}
+  });
+  flushP();flushL(); return html;
+}
+function bubble(m,i){
+  if(m.role==="user") return `<div class="msg u">${m.b64?`<img src="data:image/jpeg;base64,${m.b64}" alt="Foto enviada">`:m.img?"📷 Foto<br>":""}${m.voice?"🎙️ ":""}${esc(m.text)}</div>`;
+  const last=i===AI.msgs.length-1;
+  return `<div class="msg a ${m.err?"err":""}" ${m.pending?'id="curMsg"':""}>${inner(m)}${m.tool&&!m.pending?planCard(m,i):""}${m.pending?"":`<div class="mact">${
+    m.err?(last?'<button data-ai="retry">↻ Reintentar</button>':""):`${m.text?`<button data-ai="read" data-i="${i}">🔊 Escuchar</button>`:""}${m.more&&last?'<button data-ai="more">Continuar</button>':""}`}</div>`}</div>`;
+}
+function planCard(m,i){
+  const t=m.tool, st=normStops(t.input.paradas), modi=t.input.accion==="modificar"&&t.base!=="base";
+  const day=d=>{const l=st.filter(s=>s.day===d); return `<div class="pd">${d===1?"Domingo 29":"Lunes 30"}</div>`+(l.length?`<ul>${l.map(s=>`<li class="${s.optional?"opt":""}">${s.start} ${escH(s.ico)} ${escH(s.title)}${s.optional?" (opcional)":""}</li>`).join("")}</ul>`:`<p class="muted">Sin paradas</p>`)};
+  const foot=t.state==="applied"?`<div class="st" style="color:var(--ok)">✓ Aplicado: «${escH(t.planName||t.input.nombre)}»</div><div class="pa"><button data-t="plan">Ver el plan</button></div>`
+    :t.state==="discarded"?`<div class="st muted">Propuesta descartada</div>`
+    :`<div class="pa"><button class="go" data-ai="plan-apply" data-i="${i}">✓ Aplicar</button><button data-ai="plan-discard" data-i="${i}">Descartar</button></div>`;
+  return `<div class="plancard"><div class="eyebrow">${modi?"Cambios en tu plan":"Plan nuevo"}</div><div class="pn">📋 ${escH(t.input.nombre||"Plan")}</div>${t.input.cambios?`<p class="muted" style="margin:0 0 4px">${escH(t.input.cambios)}</p>`:""}${day(1)}${day(2)}${foot}</div>`;
+}
+function uniqueName(n){let k=1,x=n; while([BASE_PLAN].concat(plans).some(p=>p.name===x)) x=n+" ("+(++k)+")"; return x}
+function applyProposal(i){
+  const m=AI.msgs[i]; if(!m||!m.tool||m.tool.state==="applied") return;
+  const t=m.tool, st=normStops(t.input.paradas); if(!st.length){toast("La propuesta no tiene paradas");return}
+  const name=String(t.input.nombre||"Mi plan").slice(0,40); let p=planById(t.base);
+  if(t.input.accion==="modificar"&&p&&p.id!=="base"){p.name=name; p.stops=st}
+  else {p={id:"p"+Date.now().toString(36),name:uniqueName(name),stops:st}; plans.push(p)}
+  savePlans(); setPlan(p.id); t.state="applied"; t.planName=p.name; saveChat(); renderChat(); toast("✓ Plan aplicado: "+p.name);
+}
+function renderPlans(){
+  $("#plansList").innerHTML=[BASE_PLAN].concat(plans).map(p=>{const n1=p.stops.filter(s=>s.day===1).length,n2=p.stops.filter(s=>s.day===2).length, on=p.id===PLAN.id;
+    return `<div class="prow"><div class="pi"><b>${escH(p.name)}</b><span class="muted">Domingo ${n1} · Lunes ${n2} paradas</span></div>
+      <button class="${on?"on":""}" data-ai="plan-use" data-id="${p.id}">${on?"✓ Activo":"Usar"}</button>
+      ${p.id==="base"?"":`<button class="del" data-ai="plan-del" data-id="${p.id}" aria-label="Borrar">🗑️</button>`}</div>`}).join("");
+}
+function inner(m){
+  return (m.text?md(m.text):"")+(m.pending&&AI.status?`<div class="status"><span class="dots"><i></i><i></i><i></i></span>${AI.status}</div>`:"")
+    +(m.sources&&m.sources.length?`<div class="srcs">${m.sources.slice(0,6).map(s=>{let h=s.url;try{h=new URL(s.url).hostname.replace(/^www\./,"")}catch(e){} return `<a href="${esc(s.url)}" target="_blank" rel="noopener" title="${esc(s.title)}">🔗 ${esc(h)}</a>`}).join("")}</div>`:"");
+}
+function renderChat(){
+  const el=$("#chat"); let top="";
+  if(!native()) top=`<div class="warn">El asistente funciona dentro de la app Android. Aquí solo ves cómo queda la pantalla.</div>`;
+  else if(!Android.hasKey()) top=`<div class="card"><div class="eyebrow">Primer paso</div><p style="font-weight:800;font-size:1.08rem;margin:2px 0 6px">Conecta tu clave de la API de Claude</p><p class="muted">Pégala una vez y tendrás un guía privado: chat, voz, fotos y búsqueda en directo. La clave se guarda solo en este móvil.</p><div class="acts"><button class="btn pri wide" data-ai="cfg">Configurar ahora</button></div></div>`;
+  if(!AI.msgs.length){
+    const nx=nextStop();
+    top+=`<p class="muted" style="margin:6px 4px 0">Prueba con una de estas:</p><div class="sug">
+      <button data-ai="photo">📷 Hago una foto y me cuentas qué es</button>
+      ${nx?`<button data-ai="sug" data-text="Cuéntame la historia de ${esc(nx.title)} y qué no me debo perder.">${nx.ico} Háblame de ${esc(nx.title)}</button>`:""}
+      <button data-ai="sug" data-text="¿Dónde puedo cenar bien y sin que sea caro cerca de donde estoy?">🍽️ ¿Dónde ceno bien y barato cerca?</button>
+      <button data-ai="sug" data-text="¿Hay huelga, obras o cortes en el metro o el RER de París hoy?">🚇 ¿Hay cortes o huelga en el metro hoy?</button>
+      <button data-ai="plan-ask">🗺️ Cambiar mi plan o crear uno nuevo</button>
+      <button data-ai="mic">🎙️ Prefiero preguntar hablando</button></div>`;
+  }
+  el.innerHTML=top+AI.msgs.map(bubble).join("");
+  $("#sendBtn").textContent=AI.busy?"■":"➤"; $("#sendBtn").setAttribute("aria-label",AI.busy?"Detener":"Enviar");
+  toEnd();
+}
+function paintCur(){const el=$("#curMsg"); if(el&&AI.cur){el.innerHTML=inner(AI.cur); toEnd()}}
+function paintVoice(){$("#vbar").hidden=!(AI.q>0)}
+function paintAttach(){const a=$("#attach"); a.hidden=!AI.img; if(AI.img) $("#attachImg").src="data:image/jpeg;base64,"+AI.img}
+function toEnd(){if(tab==="ai") window.scrollTo(0,document.documentElement.scrollHeight)}
+function aiEnter(){renderChat(); paintAttach(); paintVoice(); if(cfg.loc&&native()) Android.locate()}
+
+/* ---- Ajustes ---- */
+function closeSheets(){$$(".sheet.on").forEach(s=>s.classList.remove("on"))}
+function paintCfg(){
+  const has=native()&&Android.hasKey();
+  $("#keyState").textContent=!native()?"Disponible solo en la app Android":has?"✓ Clave guardada en este móvil":"Aún no hay ninguna clave guardada";
+  $("#keyState").style.color=has?"var(--ok)":"var(--muted)";
+  $("#wsIn").value=native()&&Android.getWorkspace?Android.getWorkspace():"";
+  $$('[data-ai="mode"]').forEach(b=>b.classList.toggle("pri",b.dataset.m===cfg.mode));
+  $$("[data-cfg]").forEach(i=>i.checked=!!cfg[i.dataset.cfg]);
+  $("#spent").textContent=spent.toFixed(2).replace(".",",")+" $";
+}
+function openCfg(){closeSheets(); paintCfg(); $("#cfgSheet").classList.add("on")}
+document.addEventListener("change",e=>{
+  const k=e.target.dataset&&e.target.dataset.cfg; if(!k) return;
+  cfg[k]=e.target.checked; store.set("aicfg",cfg);
+  if(k==="loc"&&cfg.loc&&native()) Android.locate();
+});
+$$(".sheet").forEach(s=>s.addEventListener("click",e=>{if(e.target===s) s.classList.remove("on")}));
+$("#q").addEventListener("input",e=>{e.target.style.height="48px"; e.target.style.height=Math.min(120,e.target.scrollHeight)+"px"});
+
+function aiAction(a,el){
+  switch(a){
+    case "focus": show("ai"); setTimeout(()=>$("#q").focus(),250); break;
+    case "mic": show("ai"); startListen(); break;
+    case "photo": show("ai"); if(aiReady()){closeSheets(); $("#photoSheet").classList.add("on")} break;
+    case "cam": closeSheets(); Android.takePhoto(); break;
+    case "gal": closeSheets(); Android.pickPhoto(); break;
+    case "unattach": AI.img=null; paintAttach(); break;
+    case "send": if(AI.busy){Android.cancel(AI.req)} else aiSend($("#q").value,false); break;
+    case "sug": aiSend(el.dataset.text,false); break;
+    case "about": { const s=STOPS.find(x=>x.id===el.dataset.id); show("ai");
+      aiSend("Háblame de "+s.title+": su historia en breve, qué no me debo perder, cuánto tiempo dedicarle y consejos prácticos para mi visita.",false); break; }
+    case "retry": { AI.msgs.pop(); const u=AI.msgs.pop(); if(u){AI.img=u.b64||null; aiSend(u.text,u.voice)} else renderChat(); break; }
+    case "more": aiSend("Continúa donde lo dejaste.",false); break;
+    case "read": { const m=AI.msgs[+el.dataset.i]; if(m&&native()){stopVoice(); AI.q=1; paintVoice(); Android.speak(plain(m.text),true)} break; }
+    case "stop": stopVoice(); break;
+    case "new": if(AI.busy) Android.cancel(AI.req); stopVoice(); AI.msgs=[]; AI.img=null; saveChat(); paintAttach(); renderChat(); window.scrollTo(0,0); break;
+    case "cfg": openCfg(); break;
+    case "close": closeSheets(); if(tab==="ai") renderChat(); break;
+    case "key-save": { if(!native()){toast("Disponible solo en la app Android");break}
+      const k=$("#keyIn").value.trim(); if(!/^sk-ant-/.test(k)){toast("La clave debe empezar por sk-ant-");break}
+      Android.setKey(k); $("#keyIn").value=""; paintCfg(); toast("✓ Clave guardada"); break; }
+    case "key-clear": if(native()){Android.clearKey(); paintCfg(); toast("Clave borrada")} break;
+    case "ws-save": if(native()){Android.setWorkspace($("#wsIn").value.trim()); paintCfg(); toast($("#wsIn").value?"✓ Workspace guardado":"Workspace quitado")} break;
+    case "mode": cfg.mode=el.dataset.m; store.set("aicfg",cfg); paintCfg(); break;
+    case "plans": closeSheets(); renderPlans(); $("#plansSheet").classList.add("on"); break;
+    case "plan-use": setPlan(el.dataset.id); renderPlans(); toast("Plan activo: "+PLAN.name); break;
+    case "plan-del": {
+      if(!el.classList.contains("sure")){el.classList.add("sure"); el.textContent="¿Borrar?"; break}
+      const id=el.dataset.id; plans=plans.filter(p=>p.id!==id); savePlans();
+      if(PLAN.id===id) setPlan("base"); renderPlans(); toast("Plan borrado"); break; }
+    case "plan-ask": closeSheets(); show("ai"); { const q=$("#q"); if(!q.value) q.value="Cambia mi plan: "; setTimeout(()=>{q.focus(); q.setSelectionRange(q.value.length,q.value.length)},250) } break;
+    case "plan-apply": applyProposal(+el.dataset.i); break;
+    case "plan-discard": { const m=AI.msgs[+el.dataset.i]; if(m&&m.tool){m.tool.state="discarded"; saveChat(); renderChat()} break; }
+    case "spent-reset": spent=0; store.set("spent",0); paintCfg(); break;
+  }
+}
+
+/* ===================== Arranque ===================== */
+(function(){
+  const saved=store.get("theme",null), q=/[?&]dark=1/.test(location.search);
+  applyTheme(saved||(q?"dark":null));
+  const c=store.get("calc",[3,0]); $("#nm").value=c[0]; $("#nb").value=c[1];
+  renderAll(); calc(); tick(); weather();
+  setInterval(()=>{tick();renderHome()},30000);
+  document.addEventListener("visibilitychange",()=>{if(!document.hidden){tick();renderAll()}});
+})();
+</script>
+</body>
+</html>
