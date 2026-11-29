@@ -929,12 +929,14 @@ function apiMessages(){
     if(m.role==="user"){
       const t=(m.voice?"[voz] ":"")+m.text+(m.img&&i!==lastImg?"\n[Aquí el viajero adjuntó una foto que ya no está disponible]":"")+(m.ctx?"\n\n"+m.ctx:"");
       content=m.b64&&i===lastImg?[{type:"image",source:{type:"base64",media_type:"image/jpeg",data:m.b64}},{type:"text",text:t}]:[{type:"text",text:t}];
-      if(openTool){content.unshift({type:"tool_result",tool_use_id:openTool.id,content:toolNote(openTool)}); openTool=null}
+      if(openTool){content.unshift({type:"tool_result",tool_use_id:openTool.id,content:toolNote(openTool)});
+        (openTool.prev||[]).forEach(id=>content.unshift({type:"tool_result",tool_use_id:id,content:"Propuesta sustituida por la siguiente."})); openTool=null}
     } else {
       content=m.text&&m.text.trim()?[{type:"text",text:m.text.trim()}]:[];
       if(m.tool){
         // Solo la última propuesta va entera: el plan activo ya está en el prompt.
         const inp=i===lastTool?m.tool.input:{accion:m.tool.input.accion,nombre:m.tool.input.nombre,cambios:m.tool.input.cambios||"",paradas:[]};
+        (m.tool.prev||[]).forEach(id=>content.push({type:"tool_use",id,name:"guardar_plan",input:{accion:inp.accion,nombre:inp.nombre,paradas:[]}}));
         content.push({type:"tool_use",id:m.tool.id,name:"guardar_plan",input:inp}); openTool=m.tool;
       }
     }
@@ -954,7 +956,7 @@ function buildBody(voice){
     system:[{type:"text",text:systemText(),cache_control:{type:"ephemeral"}}],
     messages:apiMessages()};
   if(fast) b.speed="fast";
-  b.tools=[PLAN_TOOL]; b.tool_choice={type:"auto",disable_parallel_tool_use:true};
+  b.tools=[PLAN_TOOL];
   if(cfg.web) b.tools.push({type:"web_search_20260209",name:"web_search",max_uses:2,
     user_location:{type:"approximate",city:"Paris",region:"Île-de-France",country:"FR",timezone:"Europe/Paris"}});
   return b;
@@ -988,7 +990,7 @@ window.aiData=function(id,raw){
   else if(ev.type==="content_block_start"){
     const t=(ev.content_block||{}).type;
     if(t==="server_tool_use"){AI.status="Buscando en la web…"; if(m.text&&!/\n$/.test(m.text)) m.text+="\n\n"}
-    else if(t==="tool_use"&&ev.content_block.name==="guardar_plan"){m.toolUse={id:ev.content_block.id,json:""}; AI.status="Preparando el plan…"}
+    else if(t==="tool_use"&&ev.content_block.name==="guardar_plan"){if(m.toolUse){(m.toolPrev=m.toolPrev||[]).push(m.toolUse.id)} m.toolUse={id:ev.content_block.id,json:""}; AI.status="Preparando el plan…"}
     else if(t==="thinking"&&!m.text) AI.status="Pensando…";
   }
   else if(ev.type==="content_block_delta"){
@@ -1005,7 +1007,7 @@ window.aiDone=function(id,status,err){
   if(id!==AI.req) return; const m=AI.cur;
   // El modo veloz tiene su propio límite: si se agota, repetimos a velocidad normal.
   if(status===429&&AI.body&&AI.body.speed&&!m.text&&!AI.slowRetry){
-    delete AI.body.speed; AI.slowRetry=true; delete m.toolUse; AI.req="r"+Date.now(); AI.status="Pensando…"; paintCur();
+    delete AI.body.speed; AI.slowRetry=true; delete m.toolUse; delete m.toolPrev; AI.req="r"+Date.now(); AI.status="Pensando…"; paintCur();
     Android.chat(AI.req,JSON.stringify(AI.body)); return;
   }
   AI.busy=false; AI.req=null; AI.status=""; m.pending=false;
@@ -1013,7 +1015,7 @@ window.aiDone=function(id,status,err){
     const tu=m.toolUse; delete m.toolUse;
     if(status===200&&!AI.err&&AI.stop==="tool_use"){
       let inp=null; try{inp=JSON.parse(tu.json||"{}")}catch(e){}
-      if(inp&&Array.isArray(inp.paradas)&&inp.paradas.length) m.tool={id:tu.id,input:inp,state:"pending",base:PLAN.id};
+      if(inp&&Array.isArray(inp.paradas)&&inp.paradas.length){m.tool={id:tu.id,input:inp,state:"pending",base:PLAN.id}; if(m.toolPrev) m.tool.prev=m.toolPrev}
       else m.text+=(m.text?"\n\n":"")+"*No pude preparar el plan. Pídemelo otra vez, quizá con menos cambios a la vez.*";
     } else if(status===200&&!AI.err) m.text+=(m.text?"\n\n":"")+"*El plan quedó a medias. Pídemelo otra vez.*";
   }
