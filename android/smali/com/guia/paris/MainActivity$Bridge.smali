@@ -557,3 +557,15 @@
 
     return v0
 .end method
+
+.method public pickFiles(Z)V
+    .registers 3
+    .annotation runtime Landroid/webkit/JavascriptInterface;
+    .end annotation
+
+    iget-object v0, p0, Lcom/guia/paris/MainActivity$Bridge;->this$0:Lcom/guia/paris/MainActivity;
+
+    invoke-static {v0, p1}, Lcom/guia/paris/Files;->pick(Lcom/guia/paris/MainActivity;Z)V
+
+    return-void
+.end method

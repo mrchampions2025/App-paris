@@ -257,9 +257,18 @@ ul.tips li{margin:8px 0}
 .crow{display:flex;align-items:flex-end;gap:8px}
 .crow textarea{flex:1;min-width:0;height:48px;max-height:120px;resize:none;border:1px solid var(--line);border-radius:24px;padding:11px 16px;font:inherit;background:var(--card2);color:var(--ink);outline:none}
 .crow textarea:focus{border-color:var(--blue)}
-.attach{position:relative;display:inline-block;margin-bottom:8px}
-.attach img{height:72px;border-radius:12px;display:block}
-.attach button{position:absolute;top:-6px;right:-6px;width:28px;height:28px;border-radius:50%;border:0;background:var(--navy);color:#fff;font-weight:800;padding:0}
+.attach{display:flex;gap:10px;overflow-x:auto;padding:6px 2px 8px;scrollbar-width:none}
+.attach::-webkit-scrollbar{display:none}
+.att{position:relative;flex:none}
+.att img{height:64px;width:64px;object-fit:cover;border-radius:12px;display:block}
+.att .doc{height:64px;max-width:150px;padding:8px 10px;border-radius:12px;background:var(--card2);border:1px solid var(--line);display:flex;flex-direction:column;justify-content:center;font-size:.78rem;font-weight:700;overflow:hidden}
+.att .doc span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.att .doc small{color:var(--muted);font-weight:600}
+.att button{position:absolute;top:-6px;right:-6px;width:26px;height:26px;border-radius:50%;border:0;background:var(--navy);color:#fff;font-weight:800;padding:0;font-size:.8rem}
+.attload{flex:none;align-self:center;color:var(--muted);font-weight:700;font-size:.85rem;padding:0 6px}
+.msg .atts{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
+.msg .atts img{max-height:120px;max-width:48%;margin:0}
+.msg .atts span{background:rgba(255,255,255,.15);border-radius:8px;padding:4px 8px;font-size:.85rem}
 .vbar{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--ok-bg);color:var(--ok);border-radius:12px;padding:8px 12px;margin-bottom:8px;font-weight:700;font-size:.9rem}
 .vbar button{min-height:38px;border-radius:99px;border:1px solid var(--ok);background:none;color:var(--ok);font-weight:800;padding:2px 16px}
 .field{width:100%;min-height:50px;border:1px solid var(--line);border-radius:14px;padding:10px 14px;font:inherit;background:var(--card2);color:var(--ink)}
@@ -376,9 +385,9 @@ ul.tips li{margin:8px 0}
 <section id="ai">
   <div class="top">
     <div class="aihead">
-      <div><h1>✨ Tu asistente</h1><p>Escribe, habla o envía una foto</p></div>
+      <div><h1>✨ Tu asistente</h1><p>Escribe, habla o adjunta</p></div>
       <span style="display:flex;gap:8px">
-        <button class="chip" data-ai="tr">🌐 Traductor</button>
+        <button class="chip" data-ai="tr" aria-label="Traductor">🌐</button>
         <button class="chip" data-ai="new">＋ Nueva</button>
         <button class="chip" data-ai="cfg" aria-label="Ajustes del asistente">⚙️</button>
       </span>
@@ -387,9 +396,9 @@ ul.tips li{margin:8px 0}
   <div class="chat" id="chat"></div>
   <div class="composer"><div>
     <div class="vbar" id="vbar" hidden><span>🔊 Leyendo la respuesta…</span><button data-ai="stop">Parar</button></div>
-    <div class="attach" id="attach" hidden><img id="attachImg" alt="Foto adjunta"><button data-ai="unattach" aria-label="Quitar la foto">✕</button></div>
+    <div class="attach" id="attach" hidden></div>
     <div class="crow">
-      <button class="rnd" data-ai="photo" aria-label="Enviar una foto">📷</button>
+      <button class="rnd" data-ai="photo" aria-label="Adjuntar fotos o documentos">📎</button>
       <textarea id="q" rows="1" placeholder="Pregunta algo…" aria-label="Tu pregunta"></textarea>
       <button class="rnd" data-ai="mic" aria-label="Preguntar por voz">🎙️</button>
       <button class="rnd pri" data-ai="send" id="sendBtn" aria-label="Enviar">➤</button>
@@ -518,13 +527,14 @@ ul.tips li{margin:8px 0}
     <div class="acts"><button class="btn" id="copyBtn">📋 Copiar dirección</button><button class="btn pri" id="taxiClose">Cerrar</button></div>
   </div>
 </div>
-<div class="sheet" id="photoSheet" role="dialog" aria-modal="true" aria-label="Enviar una foto">
+<div class="sheet" id="photoSheet" role="dialog" aria-modal="true" aria-label="Adjuntar">
   <div>
-    <h3>📷 ¿Qué quieres saber?</h3>
-    <p class="muted">Haz una foto a un monumento, un cuadro, un plato o un cartel y te cuento qué es.</p>
+    <h3>📎 Adjuntar</h3>
+    <p class="muted">Fotos de monumentos, carteles o menús, y documentos como entradas, reservas o billetes (PDF o texto). Puedes añadir varios y enviarlos juntos con tu pregunta.</p>
     <div class="acts">
       <button class="btn pri" data-ai="cam">📸 Hacer foto</button>
-      <button class="btn" data-ai="gal">🖼️ Elegir de la galería</button>
+      <button class="btn" data-ai="gal">🖼️ Fotos de la galería</button>
+      <button class="btn wide" data-ai="docs">📄 Documentos (PDF, texto)</button>
       <button class="btn wide" data-ai="close">Cancelar</button>
     </div>
   </div>
@@ -1123,13 +1133,21 @@ function ctxLine(){
 function apiMessages(){
   const src=AI.msgs.filter(m=>!m.pending&&!m.err&&(m.text||m.tool)).slice(-24);
   while(src.length&&src[0].role!=="user") src.shift();
-  const lastImg=src.map(m=>!!m.b64).lastIndexOf(true), lastTool=src.map(m=>!!m.tool).lastIndexOf(true), out=[];
+  const lastAtt=src.map(m=>!!(m.att&&m.att.length)).lastIndexOf(true), lastTool=src.map(m=>!!m.tool).lastIndexOf(true), out=[];
   let openTool=null;
   src.forEach((m,i)=>{
     let content;
     if(m.role==="user"){
-      const t=(m.voice?"[voz] ":"")+m.text+(m.img&&i!==lastImg?"\n[Aquí el viajero adjuntó una foto que ya no está disponible]":"")+(m.ctx?"\n\n"+m.ctx:"");
-      content=m.b64&&i===lastImg?[{type:"image",source:{type:"base64",media_type:"image/jpeg",data:m.b64}},{type:"text",text:t}]:[{type:"text",text:t}];
+      const old=(m.atts&&m.atts.length&&i!==lastAtt)?"\n[Aquí el viajero adjuntó "+m.atts.map(a=>a.kind==="image"?"una foto":"«"+a.name+"»").join(", ")+", que ya no están disponibles]":m.img&&!m.atts?"\n[Aquí el viajero adjuntó una foto que ya no está disponible]":"";
+      const t=(m.voice?"[voz] ":"")+m.text+old+(m.ctx?"\n\n"+m.ctx:"");
+      content=[{type:"text",text:t}];
+      if(i===lastAtt){
+        const blocks=m.att.map(a=>a.kind==="image"?{type:"image",source:{type:"base64",media_type:"image/jpeg",data:a.data}}
+          :a.kind==="pdf"?{type:"document",source:{type:"base64",media_type:"application/pdf",data:a.data},title:a.name}
+          :{type:"document",source:{type:"text",media_type:"text/plain",data:a.text||" "},title:a.name});
+        blocks[blocks.length-1].cache_control={type:"ephemeral"};   // se reenvían en cada turno: mejor en caché
+        content=blocks.concat(content);
+      }
       if(openTool){content.unshift({type:"tool_result",tool_use_id:openTool.id,content:toolNote(openTool)});
         (openTool.prev||[]).forEach(id=>content.unshift({type:"tool_result",tool_use_id:id,content:"Propuesta sustituida por la siguiente."})); openTool=null}
     } else {
@@ -1169,13 +1187,15 @@ function aiReady(){
 }
 function aiSend(text,voice){
   if(AI.busy||!aiReady()) return;
-  text=(text||"").trim(); const b64=AI.img;
-  if(!text&&!b64) return;
-  if(!text) text="¿Qué es esto? Cuéntame qué estoy viendo, su historia y qué no me debo perder.";
+  text=(text||"").trim(); const att=AI.att.slice();
+  if(AI.attLoading){toast("Espera a que terminen de cargar los adjuntos");return}
+  if(!text&&!att.length) return;
+  if(!text) text=att.some(a=>a.kind!=="image")?"Léete esto y dime lo importante para mi viaje: fechas, horas, direcciones, números de reserva y qué tengo que llevar o hacer."
+    :att.length>1?"¿Qué hay en estas fotos? Cuéntame qué estoy viendo y qué no me debo perder.":"¿Qué es esto? Cuéntame qué estoy viendo, su historia y qué no me debo perder.";
   stopVoice();
-  const um={role:"user",text,ctx:ctxLine(),voice:!!voice}; if(b64){um.b64=b64;um.img=true}
+  const um={role:"user",text,ctx:ctxLine(),voice:!!voice}; if(att.length){um.att=att; um.atts=att.map(a=>({kind:a.kind,name:a.name}))}
   const am={role:"assistant",text:"",sources:[],pending:true};
-  AI.msgs.push(um,am); AI.img=null; paintAttach();
+  AI.msgs.push(um,am); AI.att=[]; paintAttach();
   Object.assign(AI,{busy:true,cur:am,req:"r"+Date.now(),status:"Pensando…",usage:{},stop:null,err:null,spoken:0,q:0,speakOut:!!voice||cfg.tts,wasVoice:!!voice});
   $("#q").value=""; $("#q").style.height="";
   renderChat();
@@ -1247,7 +1267,7 @@ function addCost(){
   spent+=tok/1e6+((u.server_tool_use&&u.server_tool_use.web_search_requests)||0)*0.01;
   store.set("spent",spent);
 }
-function saveChat(){touch("chat"); store.set("aimsgs",AI.msgs.filter(m=>!m.pending).slice(-40).map(m=>({role:m.role,text:m.text,img:m.img,voice:m.voice,ctx:m.ctx,err:m.err,sources:m.sources,tool:m.tool})))}
+function saveChat(){touch("chat"); store.set("aimsgs",AI.msgs.filter(m=>!m.pending).slice(-40).map(m=>({role:m.role,text:m.text,img:m.img,atts:m.atts,voice:m.voice,ctx:m.ctx,err:m.err,sources:m.sources,tool:m.tool})))}
 
 /* ---- Voz: el reconocimiento y la lectura los hace Android ---- */
 let EMO; try{EMO=new RegExp("\\p{Extended_Pictographic}","gu")}catch(e){EMO=/[\u2600-\u27BF]/g}
@@ -1272,7 +1292,40 @@ function startListen(){ if(AI.busy||!aiReady()) return; stopVoice(); TR.listen=n
 window.onVoice=function(t){
   if(TR.listen){ const l=TR.listen; TR.listen=null; paintTrMics(); if(t) trSend(t,l); else if(TR.auto&&tab==="trs") toast("No te he oído"); return }
   if(!t) return; show("ai"); aiSend(t,true) };
-window.onPhoto=function(b64){ if(!b64){toast("No se pudo cargar la foto");return} AI.img=b64; show("ai"); paintAttach(); toast("Foto lista: envíala o añade una pregunta") };
+window.onPhoto=function(b64){ if(!b64){toast("No se pudo cargar la foto");return} addAtt({kind:"image",name:"Foto",data:b64}); show("ai"); toast("Foto lista: envíala o añade más") };
+/* ---- Adjuntos: varias fotos y documentos por mensaje ----
+   Llegan de Android.pickFiles (versión con adjuntos) como base64. Las fotos se reducen a 1568 px en JPEG;
+   los PDF van como documento y los textos como texto. */
+const ATT_MAX=10, ATT_MAX_B64=24e6, TEXT_EXT=/\.(txt|md|csv|json|xml|html?|ics|gpx|kml)$/i;
+AI.att=[];
+const attSize=()=>AI.att.reduce((n,a)=>n+(a.data?a.data.length:a.text?a.text.length:0),0);
+function addAtt(a){
+  if(AI.att.length>=ATT_MAX){toast("Máximo "+ATT_MAX+" adjuntos por mensaje");return false}
+  if(attSize()+(a.data||a.text||"").length>ATT_MAX_B64){toast("Demasiados datos en este mensaje: envía los adjuntos en varias veces");return false}
+  AI.att.push(a); paintAttach(); return true;
+}
+function shrinkImage(b64,mime){
+  return new Promise(res=>{ const im=new Image();
+    im.onload=()=>{ const k=Math.min(1,1568/Math.max(im.width,im.height)), c=document.createElement("canvas");
+      c.width=Math.round(im.width*k); c.height=Math.round(im.height*k); c.getContext("2d").drawImage(im,0,0,c.width,c.height);
+      res(c.toDataURL("image/jpeg",0.85).split(",")[1]) };
+    im.onerror=()=>res(null); im.src="data:"+mime+";base64,"+b64 });
+}
+const b64ToText=b64=>{ try{ const s=atob(b64), u=new Uint8Array(s.length); for(let i=0;i<s.length;i++) u[i]=s.charCodeAt(i); return new TextDecoder("utf-8").decode(u) }catch(e){ return null } };
+AI.attLoading=0;
+window.onFile=async function(name,mime,b64){
+  mime=String(mime||"").toLowerCase(); name=String(name||"archivo");
+  AI.attLoading++; paintAttach();
+  try{
+    if(/^image\//.test(mime)){ const j=await shrinkImage(b64,mime); if(j) addAtt({kind:"image",name,data:j}); else toast("No se pudo abrir la imagen "+name) }
+    else if(mime==="application/pdf"||/\.pdf$/i.test(name)) addAtt({kind:"pdf",name,data:b64});
+    else if(/^text\//.test(mime)||/^application\/(json|xml)$|\+(json|xml)$/.test(mime)||(mime==="application/octet-stream"&&TEXT_EXT.test(name))){ const t=b64ToText(b64); if(t!=null) addAtt({kind:"text",name,text:t.slice(0,150000)}); else toast("No se pudo leer "+name) }
+    else toast("No puedo leer «"+name+"». Usa fotos, PDF o archivos de texto.");
+  } finally { AI.attLoading=Math.max(0,AI.attLoading-1); paintAttach() }
+};
+window.onFileError=function(name,why){ toast(why==="grande"?"«"+name+"» pesa más de 12 MB":"No se pudo leer «"+name+"»") };
+window.onFilesDone=function(n){ AI.attWaiting=false; paintAttach(); if(n) show("ai") };
+function attLabel(a){ return a.kind==="image"?"📷 "+a.name:a.kind==="pdf"?"📄 "+a.name:"📝 "+a.name }
 window.onLocation=function(lat,lon,acc){ AI.loc=lat==null?null:{lat:lat,lon:lon,acc:acc||0,t:Date.now()} };
 
 /* ---- Traductor español ⇄ francés ----
@@ -1377,7 +1430,11 @@ function md(src){
   flushP();flushL(); return html;
 }
 function bubble(m,i){
-  if(m.role==="user") return `<div class="msg u">${m.b64?`<img src="data:image/jpeg;base64,${m.b64}" alt="Foto enviada">`:m.img?"📷 Foto<br>":""}${m.voice?"🎙️ ":""}${esc(m.text)}</div>`;
+  if(m.role==="user"){
+    const at=m.att&&m.att.length?`<div class="atts">${m.att.map(a=>a.kind==="image"?`<img src="data:image/jpeg;base64,${a.data}" alt="${esc(a.name)}">`:`<span>${esc(attLabel(a))}</span>`).join("")}</div>`
+      :m.atts&&m.atts.length?`<div class="atts">${m.atts.map(a=>`<span>${esc(attLabel(a))}</span>`).join("")}</div>`:m.img?"📷 Foto<br>":"";
+    return `<div class="msg u">${at}${m.voice?"🎙️ ":""}${esc(m.text)}</div>`;
+  }
   const last=i===AI.msgs.length-1;
   return `<div class="msg a ${m.err?"err":""}" ${m.pending?'id="curMsg"':""}>${inner(m)}${m.tool&&!m.pending?planCard(m,i):""}${m.pending?"":`<div class="mact">${
     m.err?(last?'<button data-ai="retry">↻ Reintentar</button>':""):`${m.text?`<button data-ai="read" data-i="${i}">🔊 Escuchar</button>`:""}${m.more&&last?'<button data-ai="more">Continuar</button>':""}`}</div>`}</div>`;
@@ -1448,6 +1505,7 @@ function renderChat(){
     const nx=nextStop();
     top+=`<p class="muted" style="margin:6px 4px 0">Prueba con una de estas:</p><div class="sug">
       <button data-ai="photo">📷 Hago una foto y me cuentas qué es</button>
+      <button data-ai="photo">📄 Te paso mis entradas o reservas (PDF)</button>
       ${nx?`<button data-ai="sug" data-text="Cuéntame la historia de ${esc(nx.title)} y qué no me debo perder.">${nx.ico} Háblame de ${esc(nx.title)}</button>`:""}
       <button data-ai="sug" data-text="¿Dónde puedo cenar bien y sin que sea caro cerca de donde estoy?">🍽️ ¿Dónde ceno bien y barato cerca?</button>
       <button data-ai="sug" data-text="¿Hay huelga, obras o cortes en el metro o el RER de París hoy?">🚇 ¿Hay cortes o huelga en el metro hoy?</button>
@@ -1460,7 +1518,12 @@ function renderChat(){
 }
 function paintCur(){const el=$("#curMsg"); if(el&&AI.cur){el.innerHTML=inner(AI.cur); toEnd()}}
 function paintVoice(){$("#vbar").hidden=!(AI.q>0)}
-function paintAttach(){const a=$("#attach"); a.hidden=!AI.img; if(AI.img) $("#attachImg").src="data:image/jpeg;base64,"+AI.img}
+function paintAttach(){
+  const a=$("#attach"), busy=AI.attLoading||AI.attWaiting; a.hidden=!AI.att.length&&!busy;
+  a.innerHTML=AI.att.map((x,i)=>`<div class="att">${x.kind==="image"?`<img src="data:image/jpeg;base64,${x.data}" alt="${esc(x.name)}">`
+    :`<div class="doc"><span>${x.kind==="pdf"?"📄":"📝"} ${esc(x.name)}</span><small>${x.kind==="pdf"?"PDF":"Texto"}</small></div>`}<button data-ai="unattach" data-i="${i}" aria-label="Quitar ${esc(x.name)}">✕</button></div>`).join("")
+    +(busy?`<span class="attload">Cargando…</span>`:"");
+}
 function toEnd(){if(tab==="ai") window.scrollTo(0,document.documentElement.scrollHeight)}
 function aiEnter(){renderChat(); paintAttach(); paintVoice(); if(cfg.loc&&native()) Android.locate()}
 
@@ -1491,17 +1554,18 @@ function aiAction(a,el){
     case "mic": show("ai"); startListen(); break;
     case "photo": show("ai"); if(aiReady()){closeSheets(); $("#photoSheet").classList.add("on")} break;
     case "cam": closeSheets(); Android.takePhoto(); break;
-    case "gal": closeSheets(); Android.pickPhoto(); break;
-    case "unattach": AI.img=null; paintAttach(); break;
+    case "gal": closeSheets(); if(Android.pickFiles){AI.attWaiting=true; paintAttach(); Android.pickFiles(true)} else Android.pickPhoto(); break;
+    case "docs": closeSheets(); if(Android.pickFiles){AI.attWaiting=true; paintAttach(); Android.pickFiles(false)} else toast("Instala la última versión de la app para adjuntar documentos"); break;
+    case "unattach": AI.att.splice(+el.dataset.i,1); paintAttach(); break;
     case "send": if(AI.busy){Android.cancel(AI.req)} else aiSend($("#q").value,false); break;
     case "sug": aiSend(el.dataset.text,false); break;
     case "about": { const s=STOPS.find(x=>x.id===el.dataset.id); show("ai");
       aiSend("Háblame de "+s.title+": su historia en breve, qué no me debo perder, cuánto tiempo dedicarle y consejos prácticos para mi visita.",false); break; }
-    case "retry": { AI.msgs.pop(); const u=AI.msgs.pop(); if(u){AI.img=u.b64||null; aiSend(u.text,u.voice)} else renderChat(); break; }
+    case "retry": { AI.msgs.pop(); const u=AI.msgs.pop(); if(u){AI.att=u.att||[]; aiSend(u.text,u.voice)} else renderChat(); break; }
     case "more": aiSend("Continúa donde lo dejaste.",false); break;
     case "read": { const m=AI.msgs[+el.dataset.i]; if(m&&native()){stopVoice(); AI.q=1; paintVoice(); natLang("es-ES"); Android.speak(plain(m.text),true)} break; }
     case "stop": stopVoice(); break;
-    case "new": if(AI.busy) Android.cancel(AI.req); stopVoice(); AI.msgs=[]; AI.img=null; saveChat(); paintAttach(); renderChat(); window.scrollTo(0,0); break;
+    case "new": if(AI.busy) Android.cancel(AI.req); stopVoice(); AI.msgs=[]; AI.att=[]; saveChat(); paintAttach(); renderChat(); window.scrollTo(0,0); break;
     case "cfg": openCfg(); break;
     case "close": closeSheets(); if(tab==="ai") renderChat(); break;
     case "key-save": { if(!native()){toast("Disponible solo en la app Android");break}

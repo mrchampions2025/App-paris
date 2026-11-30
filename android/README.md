@@ -15,6 +15,12 @@
 - Cada parada lleva su fecha (`date`, AAAA-MM-DD), así que un plan puede tener cualquier número de días. Los planes guardados con el formato antiguo (`day` 1 o 2) se convierten solos al 29 y 30 de noviembre.
 - Los planes se guardan en el móvil (`localStorage`). Las paradas usan marcas de texto: `{M6}` metro, `{RERC}` RER, `{B42}` bus y `**negrita**`.
 
+## Adjuntos
+
+El 📎 del asistente permite hacer una foto, elegir varias fotos o varios documentos (PDF y texto). `java/com/guia/paris/Files.java` abre el selector de Android con selección múltiple y pasa cada archivo a la página con `onFile(nombre, tipo, base64)` (hasta 12 MB por archivo); `MainActivity.onActivityResult` llama a `Files.result` y el puente añade `Android.pickFiles(soloFotos)`. La página reduce las fotos a 1568 px y manda a Claude las fotos como `image`, los PDF como `document` y los textos como documento de texto. Los adjuntos del último mensaje que los tenga se reenvían en cada turno (en caché) y no se guardan en el móvil.
+
+Para compilar `Files.java`: `javac --release 8 -cp android-4.1.1.4.jar -d cls java/.../Files.java java-stub/.../MainActivity.java`, quitar `MainActivity.class`, pasarlo a dex con `dalvik-dx` 16.0.1 (`com.android.dx.command.Main --dex`) y a smali con baksmali. Ambos están en Maven Central.
+
 ## Traductor
 
 Pantalla 🌐 Traductor (desde Inicio o el asistente): «Yo hablo» dicta en español y lee la traducción en francés; «Il/Elle parle» dicta en francés y lee la traducción en español. También se puede escribir en cualquiera de los dos idiomas: Claude detecta el idioma y contesta con `[fr]` o `[es]` en la primera línea. «Conversación por turnos» vuelve a escuchar al otro tras cada lectura.

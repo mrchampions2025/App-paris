@@ -2291,6 +2291,16 @@
     .line 409
     invoke-super {p0, p1, p2, p3}, Landroid/app/Activity;->onActivityResult(IILandroid/content/Intent;)V
 
+    invoke-static {p0, p1, p2, p3}, Lcom/guia/paris/Files;->result(Lcom/guia/paris/MainActivity;IILandroid/content/Intent;)Z
+
+    move-result v0
+
+    if-eqz v0, :not_files
+
+    return-void
+
+    :not_files
+
     const/16 v0, 0x15
 
     const/4 v1, -0x1
