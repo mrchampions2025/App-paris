@@ -537,7 +537,7 @@ ul.tips li{margin:8px 0}
     <label class="tog"><input type="checkbox" data-cfg="loc"><span>Usar mi ubicación<small>Para preguntas como «¿qué hay cerca?». Se envía a Claude con tu pregunta.</small></span></label>
 
     <h4>Sincronizar entre móviles</h4>
-    <p class="muted" style="margin-bottom:8px">Planes, plan activo, paradas visitadas y chat iguales en tus móviles. En el primero pulsa «Crear código»; en el otro escribe ese código y pulsa «Conectar».</p>
+    <p class="muted" style="margin-bottom:8px">Planes, plan activo, paradas visitadas y chat iguales en tus móviles. En el primero pulsa «Crear código»; en el otro escribe ese código y pulsa «Conectar». Se guardan en tu proyecto de Firebase «parisapp-cdc64».</p>
     <p id="syncState" style="font-weight:700;margin-bottom:8px"></p>
     <input class="field" id="syncUrlIn" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://…firebasedatabase.app" aria-label="URL de la base de datos de Firebase">
     <input class="field" id="syncCodeIn" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Código, p. ej. PARIS-ABCD-EFGH-JKLM-NPQR" aria-label="Código de sincronización" style="margin-top:8px">
@@ -704,6 +704,9 @@ function savePlans(){store.set("plans",plans)}
    Firebase Realtime Database por REST: /sync/<código>.json guarda
    plans/<id> {t,name,s}, deleted/<id> t, active {t,id}, done/<id> {t,v} y chat {t,s}.
    Cada dato lleva la hora del último cambio y gana el más reciente. */
+const FB_PROJECT="parisapp-cdc64";
+// La dirección depende de la región que se eligió al crear la Realtime Database.
+const FB_CANDIDATES=["europe-west1.firebasedatabase.app","firebaseio.com","asia-southeast1.firebasedatabase.app"].map(d=>"https://"+FB_PROJECT+"-default-rtdb."+d);
 const FB_URL_DEFAULT="";
 const SY={url:store.get("syncUrl",FB_URL_DEFAULT)||FB_URL_DEFAULT,code:store.get("syncCode",""),
   meta:Object.assign({plans:{},deleted:{},active:0,done:{},chat:0},store.get("syncMeta",{})),
@@ -781,14 +784,29 @@ function paintSync(){
   const has=syncOn();
   $("#syncState").textContent=has?(SY.state||"Conectando…"):"Este móvil no está sincronizado";
   $("#syncState").style.color=has&&SY.ok?"var(--ok)":"var(--muted)";
-  $("#syncUrlIn").value=SY.url; $("#syncUrlIn").hidden=!!FB_URL_DEFAULT;
+  $("#syncUrlIn").value=SY.url; $("#syncUrlIn").hidden=!SY.url;
   $("#syncCodeIn").value=SY.code; $("#syncOffBtn").hidden=!has;
 }
-function syncConnect(code){
-  const url=(FB_URL_DEFAULT||$("#syncUrlIn").value).trim().replace(/\/+$/,"");
+// Busca en qué región está la base de datos: la buena responde 200 a /sync/<código>.json.
+async function findDb(code){
+  for(const u of FB_CANDIDATES){
+    try{ const r=await fetch(u+"/sync/"+encodeURIComponent(code)+".json",{cache:"no-store"}); if(r.ok) return u;
+      if(r.status===401||r.status===403) return {denied:u} }catch(e){}
+  }
+  return null;
+}
+async function syncConnect(code){
+  let url=$("#syncUrlIn").value.trim().replace(/\/+$/,"");
   code=String(code||"").toUpperCase().replace(/[^A-Z0-9-]/g,"");
-  if(!/^https:\/\/[a-z0-9.-]+\.(firebaseio\.com|firebasedatabase\.app)$/.test(url)){toast("Pega la URL de tu base de datos de Firebase");return}
-  if(code.replace(/-/g,"").length<16){toast("El código es demasiado corto");return}
+  if(code.replace(/-/g,"").length<20){toast("El código es demasiado corto");return}
+  if(!url){
+    syncState("Buscando tu base de datos de Firebase…"); $("#syncState").textContent=SY.state;
+    const f=await findDb(code);
+    if(!f){ SY.state=""; $("#syncUrlIn").hidden=false; $("#syncState").textContent="⚠️ No encuentro la Realtime Database del proyecto "+FB_PROJECT+". Créala en Firebase (Realtime Database › Crear base de datos) o pega aquí su dirección."; $("#syncState").style.color="var(--accent)"; return }
+    if(f.denied){ $("#syncState").textContent="⚠️ Tu base de datos existe pero no da permiso: publica las reglas en Firebase (Realtime Database › Reglas)."; $("#syncState").style.color="var(--accent)"; return }
+    url=f;
+  }
+  if(!/^https:\/\/[a-z0-9.-]+\.(firebaseio\.com|firebasedatabase\.app)$/.test(url)){toast("Esa dirección no es de Firebase");return}
   syncStop(); SY.url=url; SY.code=code; store.set("syncUrl",url); store.set("syncCode",code);
   syncState("Conectando…"); paintSync(); syncNow();
 }
