@@ -17,7 +17,7 @@
 
 ## Adjuntos
 
-El 📎 del asistente permite hacer una foto, elegir varias fotos o varios documentos (PDF y texto). `java/com/guia/paris/Files.java` abre el selector de Android con selección múltiple y pasa cada archivo a la página con `onFile(nombre, tipo, base64)` (hasta 12 MB por archivo); `MainActivity.onActivityResult` llama a `Files.result` y el puente añade `Android.pickFiles(soloFotos)`. La página reduce las fotos a 1568 px y manda a Claude las fotos como `image`, los PDF como `document` y los textos como documento de texto. Los adjuntos del último mensaje que los tenga se reenvían en cada turno (en caché) y no se guardan en el móvil.
+El 📎 del asistente permite hacer una foto, elegir varias fotos o varios documentos (PDF y texto). `java/com/guia/paris/Files.java` abre el selector de Android con selección múltiple y pasa cada archivo a la página con `onFile(nombre, tipo, base64)` (hasta 12 MB por archivo); `MainActivity.onActivityResult` llama a `Files.result` y el puente añade `Android.pickFiles(soloFotos)`. Las fotos las reduce Android a 1568 px en JPEG (`Files.jpegB64`; el canvas del WebView las devolvía en negro en algunos móviles) y la página manda a Claude las fotos como `image`, los PDF como `document` y los textos como documento de texto. Los adjuntos del último mensaje que los tenga se reenvían en cada turno (en caché) y no se guardan en el móvil.
 
 Para compilar `Files.java`: `javac --release 8 -cp android-4.1.1.4.jar -d cls java/.../Files.java java-stub/.../MainActivity.java`, quitar `MainActivity.class`, pasarlo a dex con `dalvik-dx` 16.0.1 (`com.android.dx.command.Main --dex`) y a smali con baksmali. Ambos están en Maven Central.
 

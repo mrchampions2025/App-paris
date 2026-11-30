@@ -4,6 +4,12 @@ import android.app.Activity;
 import android.content.ClipData;
 import android.content.Intent;
 import android.database.Cursor;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
+import android.graphics.Canvas;
+import android.graphics.Color;
+import android.graphics.Paint;
+import android.graphics.Rect;
 import android.net.Uri;
 import android.provider.OpenableColumns;
 import android.util.Base64;
@@ -16,6 +22,7 @@ import java.util.ArrayList;
 public final class Files {
   static final int REQ_FILES = 0x18;
   static final long MAX_BYTES = 12L * 1024 * 1024;
+  static final int MAX_EDGE = 1568;
 
   private Files() {}
 
@@ -29,6 +36,35 @@ public final class Files {
       else b.append(ch);
     }
     return b.append('"').toString();
+  }
+
+  /** Foto reducida a MAX_EDGE px en JPEG, sobre fondo blanco. Lo hace Android: el canvas del WebView puede devolverla en negro. */
+  static String jpegB64(MainActivity a, Uri u) throws Exception {
+    BitmapFactory.Options o = new BitmapFactory.Options();
+    o.inJustDecodeBounds = true;
+    InputStream in = a.getContentResolver().openInputStream(u);
+    BitmapFactory.decodeStream(in, null, o);
+    in.close();
+    if (o.outWidth <= 0 || o.outHeight <= 0) return null;
+    int s = 1;
+    while (Math.max(o.outWidth, o.outHeight) / (s * 2) >= MAX_EDGE) s *= 2;
+    BitmapFactory.Options o2 = new BitmapFactory.Options();
+    o2.inSampleSize = s;
+    in = a.getContentResolver().openInputStream(u);
+    Bitmap b = BitmapFactory.decodeStream(in, null, o2);
+    in.close();
+    if (b == null) return null;
+    float k = Math.min(1f, (float) MAX_EDGE / Math.max(b.getWidth(), b.getHeight()));
+    int w = Math.max(1, Math.round(b.getWidth() * k)), h = Math.max(1, Math.round(b.getHeight() * k));
+    Bitmap out = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
+    Canvas c = new Canvas(out);
+    c.drawColor(Color.WHITE);
+    c.drawBitmap(b, null, new Rect(0, 0, w, h), new Paint(Paint.FILTER_BITMAP_FLAG));
+    b.recycle();
+    ByteArrayOutputStream bo = new ByteArrayOutputStream();
+    out.compress(Bitmap.CompressFormat.JPEG, 85, bo);
+    out.recycle();
+    return Base64.encodeToString(bo.toByteArray(), Base64.NO_WRAP);
   }
 
   /** Lo llama Android.pickFiles(soloFotos) desde la página, en cualquier hilo. */
@@ -90,6 +126,18 @@ public final class Files {
           }
           String mime = a.getContentResolver().getType(u);
           if (mime == null) mime = "application/octet-stream";
+          if (mime.startsWith("image/")) {
+            try {
+              String j = jpegB64(a, u);
+              if (j != null) {
+                MainActivity.access$900(a, "window.onFile&&onFile(" + q(name) + ",\"image/jpeg+scaled\",\"" + j + "\")");
+                sent++;
+                continue;
+              }
+            } catch (Throwable e) {
+              // si Android no sabe abrirla, se intenta como archivo normal
+            }
+          }
           if (size > MAX_BYTES) {
             MainActivity.access$900(a, "window.onFileError&&onFileError(" + q(name) + ",\"grande\")");
             continue;

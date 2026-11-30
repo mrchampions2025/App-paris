@@ -33,7 +33,7 @@
     .end annotation
 
     .prologue
-    .line 36
+    .line 72
     iput-boolean p1, p0, Lcom/guia/paris/Files$1;->val$imagesOnly:Z
 
     iput-object p2, p0, Lcom/guia/paris/Files$1;->val$a:Lcom/guia/paris/MainActivity;
@@ -51,19 +51,19 @@
     .prologue
     const/4 v5, 0x1
 
-    .line 38
+    .line 74
     new-instance v1, Landroid/content/Intent;
 
     const-string v0, "android.intent.action.GET_CONTENT"
 
     invoke-direct {v1, v0}, Landroid/content/Intent;-><init>(Ljava/lang/String;)V
 
-    .line 39
+    .line 75
     const-string v0, "android.intent.category.OPENABLE"
 
     invoke-virtual {v1, v0}, Landroid/content/Intent;->addCategory(Ljava/lang/String;)Landroid/content/Intent;
 
-    .line 40
+    .line 76
     iget-boolean v0, p0, Lcom/guia/paris/Files$1;->val$imagesOnly:Z
 
     if-eqz v0, :cond_51
@@ -73,12 +73,12 @@
     :goto_13
     invoke-virtual {v1, v0}, Landroid/content/Intent;->setType(Ljava/lang/String;)Landroid/content/Intent;
 
-    .line 41
+    .line 77
     iget-boolean v0, p0, Lcom/guia/paris/Files$1;->val$imagesOnly:Z
 
     if-nez v0, :cond_3a
 
-    .line 42
+    .line 78
     const-string v0, "android.intent.extra.MIME_TYPES"
 
     const/4 v2, 0x5
@@ -115,13 +115,13 @@
 
     invoke-virtual {v1, v0, v2}, Landroid/content/Intent;->putExtra(Ljava/lang/String;[Ljava/lang/String;)Landroid/content/Intent;
 
-    .line 45
+    .line 81
     :cond_3a
     const-string v0, "android.intent.extra.ALLOW_MULTIPLE"
 
     invoke-virtual {v1, v0, v5}, Landroid/content/Intent;->putExtra(Ljava/lang/String;Z)Landroid/content/Intent;
 
-    .line 47
+    .line 83
     :try_start_3f
     iget-object v2, p0, Lcom/guia/paris/Files$1;->val$a:Lcom/guia/paris/MainActivity;
 
@@ -142,17 +142,17 @@
     :try_end_50
     .catch Ljava/lang/Exception; {:try_start_3f .. :try_end_50} :catch_57
 
-    .line 52
+    .line 88
     :goto_50
     return-void
 
-    .line 40
+    .line 76
     :cond_51
     const-string v0, "*/*"
 
     goto :goto_13
 
-    .line 47
+    .line 83
     :cond_54
     :try_start_54
     const-string v0, "Elige archivos"
@@ -161,11 +161,11 @@
 
     goto :goto_47
 
-    .line 48
+    .line 84
     :catch_57
     move-exception v0
 
-    .line 49
+    .line 85
     iget-object v0, p0, Lcom/guia/paris/Files$1;->val$a:Lcom/guia/paris/MainActivity;
 
     const-string v1, "No se pudo abrir el selector de archivos"
@@ -176,7 +176,7 @@
 
     invoke-virtual {v0}, Landroid/widget/Toast;->show()V
 
-    .line 50
+    .line 86
     iget-object v0, p0, Lcom/guia/paris/Files$1;->val$a:Lcom/guia/paris/MainActivity;
 
     const-string v1, "window.onFilesDone&&onFilesDone(0)"

@@ -1142,7 +1142,7 @@ function apiMessages(){
       const t=(m.voice?"[voz] ":"")+m.text+old+(m.ctx?"\n\n"+m.ctx:"");
       content=[{type:"text",text:t}];
       if(i===lastAtt){
-        const blocks=m.att.map(a=>a.kind==="image"?{type:"image",source:{type:"base64",media_type:"image/jpeg",data:a.data}}
+        const blocks=m.att.map(a=>a.kind==="image"?{type:"image",source:{type:"base64",media_type:a.mime||"image/jpeg",data:a.data}}
           :a.kind==="pdf"?{type:"document",source:{type:"base64",media_type:"application/pdf",data:a.data},title:a.name}
           :{type:"document",source:{type:"text",media_type:"text/plain",data:a.text||" "},title:a.name});
         blocks[blocks.length-1].cache_control={type:"ephemeral"};   // se reenvían en cada turno: mejor en caché
@@ -1317,7 +1317,9 @@ window.onFile=async function(name,mime,b64){
   mime=String(mime||"").toLowerCase(); name=String(name||"archivo");
   AI.attLoading++; paintAttach();
   try{
-    if(/^image\//.test(mime)){ const j=await shrinkImage(b64,mime); if(j) addAtt({kind:"image",name,data:j}); else toast("No se pudo abrir la imagen "+name) }
+    if(mime==="image/jpeg+scaled") addAtt({kind:"image",name,data:b64});   // ya reducida por Android
+    else if(/^image\/(jpeg|png|gif|webp)$/.test(mime)&&b64.length<=6.6e6) addAtt({kind:"image",name,data:b64,mime});   // original, si cabe (5 MB)
+    else if(/^image\//.test(mime)){ const j=await shrinkImage(b64,mime); if(j) addAtt({kind:"image",name,data:j}); else toast("No se pudo abrir la imagen "+name) }
     else if(mime==="application/pdf"||/\.pdf$/i.test(name)) addAtt({kind:"pdf",name,data:b64});
     else if(/^text\//.test(mime)||/^application\/(json|xml)$|\+(json|xml)$/.test(mime)||(mime==="application/octet-stream"&&TEXT_EXT.test(name))){ const t=b64ToText(b64); if(t!=null) addAtt({kind:"text",name,text:t.slice(0,150000)}); else toast("No se pudo leer "+name) }
     else toast("No puedo leer «"+name+"». Usa fotos, PDF o archivos de texto.");
@@ -1431,7 +1433,7 @@ function md(src){
 }
 function bubble(m,i){
   if(m.role==="user"){
-    const at=m.att&&m.att.length?`<div class="atts">${m.att.map(a=>a.kind==="image"?`<img src="data:image/jpeg;base64,${a.data}" alt="${esc(a.name)}">`:`<span>${esc(attLabel(a))}</span>`).join("")}</div>`
+    const at=m.att&&m.att.length?`<div class="atts">${m.att.map(a=>a.kind==="image"?`<img src="data:${a.mime||"image/jpeg"};base64,${a.data}" alt="${esc(a.name)}">`:`<span>${esc(attLabel(a))}</span>`).join("")}</div>`
       :m.atts&&m.atts.length?`<div class="atts">${m.atts.map(a=>`<span>${esc(attLabel(a))}</span>`).join("")}</div>`:m.img?"📷 Foto<br>":"";
     return `<div class="msg u">${at}${m.voice?"🎙️ ":""}${esc(m.text)}</div>`;
   }
@@ -1520,7 +1522,7 @@ function paintCur(){const el=$("#curMsg"); if(el&&AI.cur){el.innerHTML=inner(AI.
 function paintVoice(){$("#vbar").hidden=!(AI.q>0)}
 function paintAttach(){
   const a=$("#attach"), busy=AI.attLoading||AI.attWaiting; a.hidden=!AI.att.length&&!busy;
-  a.innerHTML=AI.att.map((x,i)=>`<div class="att">${x.kind==="image"?`<img src="data:image/jpeg;base64,${x.data}" alt="${esc(x.name)}">`
+  a.innerHTML=AI.att.map((x,i)=>`<div class="att">${x.kind==="image"?`<img src="data:${x.mime||"image/jpeg"};base64,${x.data}" alt="${esc(x.name)}">`
     :`<div class="doc"><span>${x.kind==="pdf"?"📄":"📝"} ${esc(x.name)}</span><small>${x.kind==="pdf"?"PDF":"Texto"}</small></div>`}<button data-ai="unattach" data-i="${i}" aria-label="Quitar ${esc(x.name)}">✕</button></div>`).join("")
     +(busy?`<span class="attload">Cargando…</span>`:"");
 }

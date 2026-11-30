@@ -8,7 +8,7 @@ const {chromium}=require('playwright');
      // foto grande (3000x2000) generada con canvas, PDF mínimo, texto con acentos, y un .docx no admitido
      const c=document.createElement("canvas"); c.width=3000; c.height=2000; const g=c.getContext("2d"); g.fillStyle="#c33"; g.fillRect(0,0,3000,2000); g.fillStyle="#fff"; g.font="300px sans-serif"; g.fillText("Louvre",600,1100);
      const png=c.toDataURL("image/png").split(",")[1];
-     onFile("IMG_001.png","image/png",png);
+     onFile("IMG_001.png","image/png",png); onFile("Screenshot.jpg","image/jpeg+scaled",c.toDataURL("image/jpeg",0.5).split(",")[1]);
      if(!img){
        onFile("Entradas Louvre.pdf","application/pdf",btoa("%PDF-1.4\n%fake\n"));
        onFile("notas.txt","text/plain",btoa(unescape(encodeURIComponent("Reserva nº 123 · Café de Flore, 20:30"))));
@@ -23,13 +23,13 @@ const {chromium}=require('playwright');
  await p.goto('file://'+process.argv[2]);
  await p.evaluate(()=>show("ai"));
  await p.click('.composer [data-ai="photo"]'); await p.waitForTimeout(300); await p.screenshot({path:process.argv[3]+'/att0.png'});
- await p.click('[data-ai="docs"]'); await p.waitForFunction(()=>AI.att.length===3&&!AI.attLoading&&!AI.attWaiting,null,{timeout:8000});
+ await p.click('[data-ai="docs"]'); await p.waitForFunction(()=>AI.att.length===4&&!AI.attLoading&&!AI.attWaiting,null,{timeout:8000});
  await p.evaluate(()=>onPhoto(btoa("jpegfalso")));  // foto de la cámara
  console.log('adjuntos:',await p.evaluate(()=>AI.att.map(a=>a.kind+":"+a.name+(a.data?" b64="+a.data.length:"")+(a.text?" txt="+JSON.stringify(a.text):"")).join(" | ")));
  const dims=await p.evaluate(()=>new Promise(r=>{const im=new Image(); im.onload=()=>r(im.width+"x"+im.height); im.onerror=()=>r("error"); im.src="data:image/jpeg;base64,"+AI.att.find(a=>a.name==="IMG_001.png").data}));
  console.log('foto reducida a',dims);
  await p.screenshot({path:process.argv[3]+'/att1.png'});
- await p.click('#attach [data-ai="unattach"][data-i="3"]');  // quito la foto de la cámara
+ await p.click('#attach [data-ai="unattach"][data-i="4"]');  // quito la foto de la cámara
  await p.fill('#q','¿A qué hora es mi entrada?'); await p.click('#sendBtn'); await p.waitForFunction(()=>!AI.busy);
  const c=await p.evaluate(()=>__bodies[0].messages[0].content.map(x=>x.type+(x.source?"/"+x.source.type+"/"+x.source.media_type:"")+(x.title?" «"+x.title+"»":"")+(x.cache_control?" [caché]":"")));
  console.log('contenido enviado:',JSON.stringify(c));
