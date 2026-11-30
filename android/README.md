@@ -1,6 +1,9 @@
 # Guía París · app Android
 
-`assets/index.html` es la página que va dentro del APK de Guía París. El código Java del APK (WebView, puente `window.Android`, voz, fotos y llamada a la API de Claude) no está en este repositorio: se reutiliza tal cual del APK original.
+`assets/index.html` es la página que va dentro del APK de Guía París. El código Java original no está en el repositorio; `smali/` tiene su versión desensamblada (con baksmali 2.5.2, de Maven Central) con dos cambios para el traductor:
+
+- `MainActivity`: campos estáticos `sLang` y `sPrompt`; el dictado usa `sLang` (por defecto `es-ES`) y su texto de aviso.
+- `Bridge`: `Android.setLang(idioma, aviso)` cambia el idioma del dictado y de la voz, y `Android.ttsLang(idioma)` dice si el móvil tiene esa voz (como `TextToSpeech.isLanguageAvailable`).
 
 ## Planes editables por el asistente
 
@@ -12,11 +15,16 @@
 - Cada parada lleva su fecha (`date`, AAAA-MM-DD), así que un plan puede tener cualquier número de días. Los planes guardados con el formato antiguo (`day` 1 o 2) se convierten solos al 29 y 30 de noviembre.
 - Los planes se guardan en el móvil (`localStorage`). Las paradas usan marcas de texto: `{M6}` metro, `{RERC}` RER, `{B42}` bus y `**negrita**`.
 
+## Traductor
+
+Pantalla 🌐 Traductor (desde Inicio o el asistente): «Yo hablo» dicta en español y lee la traducción en francés; «Il/Elle parle» dicta en francés y lee la traducción en español. También se puede escribir en cualquiera de los dos idiomas: Claude detecta el idioma y contesta con `[fr]` o `[es]` en la primera línea. «Conversación por turnos» vuelve a escuchar al otro tras cada lectura.
+
 ## Reconstruir el APK
 
 ```bash
 # 1. Sustituir assets/index.html dentro del APK original, con resources.arsc alineado a 4 bytes
-python3 tools/build_apk.py GuiaParis-original.apk assets/index.html unsigned.apk
+java -cp 'smali-libs/*' org.jf.smali.Main a smali -o classes.dex --api 24
+python3 tools/build_apk.py GuiaParis-original.apk assets/index.html unsigned.apk classes.dex
 # 2. Firmar con apksig 2.3.0 (Maven Central), firma v2 (minSdk 24)
 javac -cp apksig-2.3.0.jar tools/Sign.java -d tools
 java --add-exports java.base/sun.security.x509=ALL-UNNAMED --add-exports java.base/sun.security.pkcs=ALL-UNNAMED \

@@ -230,6 +230,25 @@ ul.tips li{margin:8px 0}
 .prow button.on{background:var(--ok);border-color:var(--ok);color:#fff}
 .prow button.del.sure{background:var(--accent);border-color:var(--accent);color:#fff}
 .codebox{width:100%;min-height:120px;max-height:200px;font:12px/1.4 ui-monospace,monospace;border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--card2);color:var(--ink);resize:vertical;word-break:break-all}
+.tile.wide{grid-column:1/-1;flex-direction:row;align-items:center;min-height:72px;background:linear-gradient(135deg,#1d3b8f,#7a3cc9);color:#fff;border:0}
+.tile.wide small{color:#dfe5ff;display:block}
+.trlist{display:flex;flex-direction:column;gap:12px;padding:14px 16px 340px}
+.tr{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;box-shadow:var(--shadow)}
+.tr.me{border-left:5px solid var(--accent)}.tr.them{border-left:5px solid #2a52be}
+.tr .src{color:var(--muted);font-size:.9rem;margin-bottom:6px}
+.tr .lab{font-size:.72rem;font-weight:800;letter-spacing:.6px;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+.tr .dst{font-size:1.35rem;font-weight:800;line-height:1.3}
+.tr .ta{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.tr .ta button{min-height:40px;padding:4px 14px;border-radius:99px;border:1px solid var(--line);background:var(--card2);font-weight:700;font-size:.86rem}
+.trbar{position:fixed;left:0;right:0;bottom:calc(71px + env(safe-area-inset-bottom));z-index:15;padding:10px 12px;background:var(--tab);border-top:1px solid var(--line)}
+.trbar > div{max-width:760px;margin:0 auto}
+.trmics{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+.trmics button{min-height:76px;border-radius:18px;border:0;color:#fff;font-weight:800;font-size:1rem;line-height:1.25}
+.trmics small{display:block;font-weight:600;opacity:.85;font-size:.78rem}
+.trmics .es{background:var(--accent)}.trmics .fr{background:#2a52be}
+.trmics button.live{outline:4px solid #f3d311}
+.big{position:fixed;inset:0;z-index:60;background:#fff;color:#111;display:none;flex-direction:column;justify-content:center;padding:28px;text-align:center}
+.big.on{display:flex}.big p{font-size:2.3rem;font-weight:800;line-height:1.25}.big small{color:#666;margin-top:24px;font-size:1rem}
 .sug{display:grid;gap:8px}
 .sug button{min-height:54px;text-align:left;padding:10px 14px;border-radius:14px;border:1px solid var(--line);background:var(--card);font-weight:700;box-shadow:var(--shadow)}
 .sug button:active{transform:scale(.98)}
@@ -289,6 +308,7 @@ ul.tips li{margin:8px 0}
       <button class="tile" data-go="tix"><span class="em">🎫</span>Billetes<small>Qué comprar y dónde</small></button>
       <a class="tile" href="https://www.ratp.fr/infos-trafic" target="_blank" rel="noopener"><span class="em">🚇</span>Tráfico en directo<small>Metro, RER y bus</small></a>
       <button class="tile" data-go="more" data-scroll="sosBlock"><span class="em">🆘</span>Emergencias<small>112 y teléfonos</small></button>
+      <button class="tile wide" data-ai="tr"><span class="em">🌐</span><span>Traductor español ⇄ francés<small>Habla o escribe y te lo traduce con voz</small></span></button>
     </div>
   </div>
 
@@ -326,12 +346,39 @@ ul.tips li{margin:8px 0}
   <div class="tl" id="planList"></div>
 </section>
 
+<!-- ================= TRADUCTOR ================= -->
+<section id="trs">
+  <div class="top">
+    <div class="aihead">
+      <div><h1>🌐 Traductor</h1><p>Español ⇄ francés, con voz</p></div>
+      <span style="display:flex;gap:8px">
+        <button class="chip" data-ai="tr-clear">🗑️ Borrar</button>
+        <button class="chip" data-ai="tr-back">✨ Asistente</button>
+      </span>
+    </div>
+  </div>
+  <div class="trlist" id="trList"></div>
+  <div class="trbar" id="trBar"><div>
+    <div class="trmics">
+      <button class="es" data-ai="tr-mic" data-l="es" id="trMicEs">🎙️ Yo hablo<small>Español → francés</small></button>
+      <button class="fr" data-ai="tr-mic" data-l="fr" id="trMicFr">🎙️ Il/Elle parle<small>Français → español</small></button>
+    </div>
+    <div class="crow">
+      <textarea id="trq" rows="1" placeholder="Escribe en español o en francés…" aria-label="Texto para traducir"></textarea>
+      <button class="rnd pri" data-ai="tr-send" id="trSend" aria-label="Traducir">➤</button>
+    </div>
+    <label class="tog" style="margin-top:6px"><input type="checkbox" data-trc="auto"><span>Conversación por turnos<small>Tras leer tu frase en francés, escucha la respuesta en francés, y al revés.</small></span></label>
+  </div></div>
+</section>
+<div class="big" id="bigTr" data-ai="big-close"><p id="bigText"></p><small>Toca para cerrar</small></div>
+
 <!-- ================= ASISTENTE ================= -->
 <section id="ai">
   <div class="top">
     <div class="aihead">
       <div><h1>✨ Tu asistente</h1><p>Escribe, habla o envía una foto</p></div>
       <span style="display:flex;gap:8px">
+        <button class="chip" data-ai="tr">🌐 Traductor</button>
         <button class="chip" data-ai="new">＋ Nueva</button>
         <button class="chip" data-ai="cfg" aria-label="Ajustes del asistente">⚙️</button>
       </span>
@@ -895,7 +942,7 @@ function show(t,opt){
   tab=t;
   $$("main section").forEach(s=>s.classList.toggle("on",s.id===t));
   $$(".tabbar button").forEach(b=>b.classList.toggle("on",b.dataset.t===t));
-  if(t==="ai") aiEnter(); else if(!(opt&&opt.keep)) window.scrollTo(0,0);
+  if(t==="ai") aiEnter(); else if(t==="trs") renderTr(); else if(!(opt&&opt.keep)) window.scrollTo(0,0);
 }
 function openStop(id){
   const s=STOPS.find(x=>x.id===id); if(!s) return;
@@ -905,6 +952,7 @@ function openStop(id){
 // El botón Atrás de Android llama a esto: vuelve a Inicio antes de salir de la app.
 window.appBack=function(){
   const sh=$(".sheet.on"); if(sh){sh.classList.remove("on");return true}
+  if($("#bigTr").classList.contains("on")){$("#bigTr").classList.remove("on");return true}
   if(tab!=="home"){show("home");return true}
   return false;
 };
@@ -1137,6 +1185,7 @@ function aiSend(text,voice){
 }
 // Eventos del stream (SSE) que reenvía el puente nativo, uno por llamada.
 window.aiData=function(id,raw){
+  if(TR.req&&id===TR.req) return trData(raw);
   if(id!==AI.req) return; let ev; try{ev=JSON.parse(raw)}catch(e){return}
   const m=AI.cur;
   if(ev.type==="message_start"){AI.usage=Object.assign({},ev.message&&ev.message.usage); AI.model=(ev.message&&ev.message.model)||modelOf()}
@@ -1157,6 +1206,7 @@ window.aiData=function(id,raw){
   paintCur(); if(AI.speakOut) speakFlush(false);
 };
 window.aiDone=function(id,status,err){
+  if(TR.req&&id===TR.req) return trDone(status,err);
   if(id!==AI.req) return; const m=AI.cur;
   // El modo veloz tiene su propio límite: si se agota, repetimos a velocidad normal.
   if(status===429&&AI.body&&AI.body.speed&&!m.text&&!AI.slowRetry){
@@ -1206,20 +1256,110 @@ function speakFlush(final){
   const t=AI.cur.text; let end=t.length;
   if(!final){const mm=t.slice(AI.spoken).match(/^[\s\S]*[.!?…:]\s/); if(!mm) return; end=AI.spoken+mm[0].length}
   const chunk=plain(t.slice(AI.spoken,end)); AI.spoken=end;
-  if(chunk){AI.q++; Android.speak(chunk,false); paintVoice()}
+  if(chunk){AI.q++; natLang("es-ES"); Android.speak(chunk,false); paintVoice()}
   else if(final&&AI.q<=0) endVoice();
 }
-window.onSpeakDone=function(){AI.q=Math.max(0,AI.q-1); if(AI.q===0&&!AI.busy) endVoice()};
+window.onSpeakDone=function(){
+  if(TR.speaking){ const nx=TR.speaking; TR.speaking=null; if(nx!=="x"&&TR.auto&&tab==="trs") TR.next=setTimeout(()=>{TR.next=null; trListen(nx)},350); return }
+  AI.q=Math.max(0,AI.q-1); if(AI.q===0&&!AI.busy) endVoice()};
 function endVoice(){
   const again=AI.wasVoice&&cfg.loop&&tab==="ai"&&native();
   AI.speakOut=false; AI.wasVoice=false; AI.q=0; paintVoice();
   if(again) setTimeout(startListen,350);
 }
 function stopVoice(){ if(native()) Android.stopSpeak(); AI.q=0; AI.speakOut=false; AI.wasVoice=false; paintVoice() }
-function startListen(){ if(AI.busy||!aiReady()) return; stopVoice(); Android.listen() }
-window.onVoice=function(t){ if(!t) return; show("ai"); aiSend(t,true) };
+function startListen(){ if(AI.busy||!aiReady()) return; stopVoice(); TR.listen=null; natLang("es-ES"); Android.listen() }
+window.onVoice=function(t){
+  if(TR.listen){ const l=TR.listen; TR.listen=null; paintTrMics(); if(t) trSend(t,l); else if(TR.auto&&tab==="trs") toast("No te he oído"); return }
+  if(!t) return; show("ai"); aiSend(t,true) };
 window.onPhoto=function(b64){ if(!b64){toast("No se pudo cargar la foto");return} AI.img=b64; show("ai"); paintAttach(); toast("Foto lista: envíala o añade una pregunta") };
 window.onLocation=function(lat,lon,acc){ AI.loc=lat==null?null:{lat:lat,lon:lon,acc:acc||0,t:Date.now()} };
+
+/* ---- Traductor español ⇄ francés ----
+   El dictado y la voz los hace Android: Android.setLang cambia su idioma (versión con traductor). */
+const TR={items:store.get("tritems",[]),req:null,cur:null,listen:null,speaking:null,auto:!!store.get("trauto",false),nl:"es-ES"};
+const LANG={es:{tag:"es-ES",name:"Español",prompt:"Habla en español"},fr:{tag:"fr-FR",name:"Français",prompt:"Parlez en français"}};
+function natLang(tag,prompt){ if(native()&&Android.setLang&&(TR.nl!==tag||prompt)){ Android.setLang(tag,prompt||null); TR.nl=tag } }
+const trSaveItems=()=>store.set("tritems",TR.items.filter(x=>!x.pending).slice(-30));
+const TR_SYSTEM=`Eres el intérprete de bolsillo de un viajero español en París. Traduces entre español y francés.
+- Si el texto está en español, tradúcelo al francés. Si está en francés o en otro idioma, tradúcelo al español.
+- Si se indica el idioma de origen, fíate de él: el texto viene de un dictado por voz y puede tener errores; corrige los evidentes según el sentido.
+- Responde SOLO así: en la primera línea el idioma de destino entre corchetes, [fr] o [es]; en las siguientes, la traducción. Sin comillas, sin notas ni explicaciones.
+- Traduce de forma natural, como lo diría una persona de allí. En francés usa «vous» salvo que el original tutee claramente.
+- Si el texto pide algo al traductor (por ejemplo «¿cómo se dice…?»), da solo la frase traducida.`;
+function trBody(text,from){
+  const ctx=TR.items.filter(x=>!x.pending&&x.dst).slice(-3).map(x=>x.src+" → "+x.dst).join("\n");
+  const b={model:"claude-opus-5-5",max_tokens:1024,stream:true,output_config:{effort:"low"},fallbacks:"default",
+    system:[{type:"text",text:TR_SYSTEM,cache_control:{type:"ephemeral"}}],
+    messages:[{role:"user",content:[{type:"text",text:(ctx?"Frases anteriores de la conversación, solo como contexto:\n"+ctx+"\n\n":"")+
+      (from==="es"?"Idioma de origen: español.\n":from==="fr"?"Idioma de origen: francés.\n":"")+"Texto para traducir:\n"+text}]}]};
+  if(cfg.mode!=="eco") b.speed="fast";
+  return b;
+}
+function trSend(text,from){
+  text=String(text||"").trim(); if(!text) return;
+  if(!aiReady()) return;
+  if(TR.req){ Android.cancel(TR.req); TR.req=null }
+  const it={from:from||"auto",src:text,dst:"",to:from==="es"?"fr":from==="fr"?"es":null,pending:true,raw:""};
+  TR.items.push(it); TR.cur=it; TR.req="t"+Date.now(); TR.body=trBody(text,from); TR.slowRetry=false;
+  renderTr(); Android.chat(TR.req,JSON.stringify(TR.body));
+}
+function trParse(it){
+  const m=it.raw.match(/^\s*\[(fr|es)\]\s*/i);
+  if(m){ it.to=m[1].toLowerCase(); it.dst=it.raw.slice(m[0].length).trim() }
+  else if(!/^\s*\[?[a-z]{0,2}$/i.test(it.raw)) it.dst=it.raw.trim();
+}
+function trData(raw){
+  let ev; try{ev=JSON.parse(raw)}catch(e){return}
+  const it=TR.cur; if(!it) return;
+  if(ev.type==="message_start") TR.usage=Object.assign({},ev.message&&ev.message.usage);
+  else if(ev.type==="message_delta"&&ev.usage) Object.assign(TR.usage=TR.usage||{},ev.usage);
+  else if(ev.type==="content_block_delta"&&ev.delta&&ev.delta.type==="text_delta"){ it.raw+=ev.delta.text; trParse(it); paintTrCur() }
+  else if(ev.type==="error"){ it.err=(ev.error&&ev.error.message)||"Error del servidor" }
+}
+function trDone(status,err){
+  const it=TR.cur;
+  if(status===429&&TR.body&&TR.body.speed&&!it.raw&&!TR.slowRetry){ delete TR.body.speed; TR.slowRetry=true; TR.req="t"+Date.now(); Android.chat(TR.req,JSON.stringify(TR.body)); return }
+  TR.req=null; TR.cur=null; it.pending=false;
+  if(status===-1&&!it.dst){ TR.items.pop() }
+  else if(status!==200||it.err||!it.dst){ it.err=true; it.dst=status===200&&!it.err?"No he podido traducirlo. Inténtalo otra vez.":errText(status,err||it.err) }
+  else { if(!it.to) it.to=/[àâçéèêëîïôûùüÿœæ]/i.test(it.dst)?"fr":"es"; const sv=[AI.usage,AI.model,AI.body]; AI.usage=TR.usage||{}; AI.model="claude-opus-5-5"; AI.body=TR.body; addCost(); [AI.usage,AI.model,AI.body]=sv; trSpeak(it) }
+  delete it.raw; trSaveItems(); renderTr();
+}
+// Lee la traducción con la voz de su idioma. En modo por turnos, después escucha al otro.
+function trSpeak(it,manual){
+  if(!native()||it.err||!it.dst) return;
+  const tag=LANG[it.to==="fr"?"fr":"es"].tag;
+  if(!Android.setLang&&it.to==="fr"){ toast("Actualiza la app para oír la voz en francés"); return }
+  clearTimeout(TR.next); stopVoice(); natLang(tag); TR.speaking=manual?"x":it.to==="fr"?"fr":"es"; Android.speak(plain(it.dst),true);
+}
+function trListen(l){
+  if(!aiReady()) return;
+  if(!Android.setLang){ toast(l==="fr"?"Esta versión de la app solo dicta en español":"Dictado en español"); if(l==="fr") return }
+  clearTimeout(TR.next); stopVoice(); TR.speaking=null; TR.listen=l; natLang(LANG[l].tag,LANG[l].prompt); paintTrMics(); Android.listen();
+}
+function paintTrMics(){ const a=$("#trMicEs"), b=$("#trMicFr"); if(a){a.classList.toggle("live",TR.listen==="es"); b.classList.toggle("live",TR.listen==="fr")} }
+function trCard(it,i){
+  const me=it.from==="es"||(it.from==="auto"&&it.to==="fr");
+  const lab=it.pending&&!it.to?"Traduciendo…":(it.to==="fr"?"🇫🇷 En francés":"🇪🇸 En español");
+  return `<div class="tr ${me?"me":"them"}" ${it.pending?'id="trCur"':""}><div class="src">${it.from==="fr"?"🇫🇷":it.from==="es"?"🇪🇸":"✍️"} ${escH(it.src)}</div>
+    <div class="lab">${lab}</div><div class="dst" style="${it.err?"color:var(--accent);font-size:1rem":""}">${escH(it.dst)||'<span class="dots"><i></i><i></i><i></i></span>'}</div>
+    ${it.pending||it.err?"":`<div class="ta"><button data-ai="tr-say" data-i="${i}">🔊 Escuchar</button><button data-ai="tr-big" data-i="${i}">⛶ Enseñar en grande</button></div>`}</div>`;
+}
+function renderTr(){
+  const el=$("#trList"); if(!el) return;
+  let top="";
+  if(!native()) top=`<div class="warn">El traductor funciona dentro de la app Android.</div>`;
+  else if(!Android.setLang) top=`<div class="warn">Instala la última versión de la app para dictar y oír en francés. Con esta solo puedes escribir.</div>`;
+  else if(Android.ttsLang&&Android.ttsLang("fr-FR")<0) top=`<div class="warn">Tu móvil no tiene la voz francesa. Instálala en Ajustes › Sistema › Idiomas › Salida de texto a voz (motor de Google) › Instalar datos de voz › Francés.</div>`;
+  if(!TR.items.length) top+=`<div class="card"><p style="font-weight:800;margin-bottom:6px">Cómo funciona</p><p class="muted">Pulsa <b>Yo hablo</b> y di tu frase en español: la traduzco al francés y la leo en voz alta. Para que te respondan, pulsa <b>Il/Elle parle</b> y deja que hablen en francés: te lo traduzco al español. También puedes escribir en cualquiera de los dos idiomas.</p></div>`;
+  el.innerHTML=top+TR.items.map(trCard).join("");
+  $$("[data-trc]").forEach(i=>i.checked=!!TR[i.dataset.trc]);
+  paintTrMics(); $("#trSend").textContent=TR.req?"■":"➤";
+  if(tab==="trs") window.scrollTo(0,document.documentElement.scrollHeight);
+}
+function paintTrCur(){ const el=$("#trCur"); if(el&&TR.cur){ el.outerHTML=trCard(TR.cur,TR.items.length-1); window.scrollTo(0,document.documentElement.scrollHeight) } }
+document.addEventListener("change",e=>{ const k=e.target.dataset&&e.target.dataset.trc; if(!k) return; TR[k]=e.target.checked; store.set("tr"+k,TR[k]) });
 
 /* ---- Pintado ---- */
 const esc=s=>s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
@@ -1359,7 +1499,7 @@ function aiAction(a,el){
       aiSend("Háblame de "+s.title+": su historia en breve, qué no me debo perder, cuánto tiempo dedicarle y consejos prácticos para mi visita.",false); break; }
     case "retry": { AI.msgs.pop(); const u=AI.msgs.pop(); if(u){AI.img=u.b64||null; aiSend(u.text,u.voice)} else renderChat(); break; }
     case "more": aiSend("Continúa donde lo dejaste.",false); break;
-    case "read": { const m=AI.msgs[+el.dataset.i]; if(m&&native()){stopVoice(); AI.q=1; paintVoice(); Android.speak(plain(m.text),true)} break; }
+    case "read": { const m=AI.msgs[+el.dataset.i]; if(m&&native()){stopVoice(); AI.q=1; paintVoice(); natLang("es-ES"); Android.speak(plain(m.text),true)} break; }
     case "stop": stopVoice(); break;
     case "new": if(AI.busy) Android.cancel(AI.req); stopVoice(); AI.msgs=[]; AI.img=null; saveChat(); paintAttach(); renderChat(); window.scrollTo(0,0); break;
     case "cfg": openCfg(); break;
@@ -1378,6 +1518,14 @@ function aiAction(a,el){
       if(PLAN.id===id) setPlan("base"); renderPlans(); toast("Plan borrado"); break; }
     case "plan-ask": closeSheets(); show("ai"); { const q=$("#q"); if(!q.value) q.value="Cambia mi plan: "; setTimeout(()=>{q.focus(); q.setSelectionRange(q.value.length,q.value.length)},250) } break;
     case "plan-apply": applyProposal(+el.dataset.i); break;
+    case "tr": closeSheets(); show("trs"); renderTr(); break;
+    case "tr-back": show("ai"); break;
+    case "tr-mic": if(TR.listen) break; trListen(el.dataset.l); break;
+    case "tr-send": if(TR.req){Android.cancel(TR.req)} else { const q=$("#trq"); trSend(q.value,"auto"); q.value="" } break;
+    case "tr-say": { const it=TR.items[+el.dataset.i]; if(it) trSpeak(it,true); break; }
+    case "tr-big": { const it=TR.items[+el.dataset.i]; if(it){ $("#bigText").textContent=it.dst; $("#bigTr").classList.add("on") } break; }
+    case "big-close": $("#bigTr").classList.remove("on"); break;
+    case "tr-clear": if(TR.req) Android.cancel(TR.req); TR.items=[]; trSaveItems(); renderTr(); break;
     case "pday": setDay(el.dataset.d); if(el.dataset.show) show("plan"); break;
     case "sync-new": syncConnect(newSyncCode()); break;
     case "sync-join": syncConnect($("#syncCodeIn").value); break;
