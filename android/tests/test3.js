@@ -6,10 +6,10 @@ const {chromium}=require('playwright'); const mock=require(require('path').join(
    await p.goto('file://'+process.argv[2]); return p};
  const A=await phone('A'), B=await phone('B');
  // A tiene un plan propio y una parada visitada antes de sincronizar
- await A.evaluate(()=>{const st=normStops(BASE_PLAN.stops.filter(s=>s.day===2)); plans.push({id:"pA",name:"Plan B lluvia",stops:st}); touch("plans","pA"); savePlans(); setPlan("pA"); done["d1a"]=true; store.set("done",done); touch("done","d1a");
+ await A.evaluate(()=>{const st=normStops(BASE_PLAN.stops.filter(s=>s.date==="2026-11-30")); plans.push({id:"pA",name:"Plan B lluvia",stops:st}); touch("plans","pA"); savePlans(); setPlan("pA"); done["d1a"]=true; store.set("done",done); touch("done","d1a");
    AI.msgs=[{role:"user",text:"hola desde A"},{role:"assistant",text:"¡Hola!"}]; saveChat();});
  // B tiene otro plan suyo
- await B.evaluate(()=>{const st=normStops(BASE_PLAN.stops.filter(s=>s.day===1)); plans.push({id:"pB",name:"Solo domingo",stops:st}); touch("plans","pB"); savePlans();});
+ await B.evaluate(()=>{const st=normStops(BASE_PLAN.stops.filter(s=>s.date==="2026-11-29")); plans.push({id:"pB",name:"Solo domingo",stops:st}); touch("plans","pB"); savePlans();});
  const code=await A.evaluate(()=>newSyncCode()); console.log('code',code);
  const conn=(p)=>p.evaluate(c=>{SY.url="http://127.0.0.1:8765"; SY.code=c; store.set("syncUrl",SY.url); store.set("syncCode",c); return syncNow()},code);
  await conn(A); await conn(B); await new Promise(r=>setTimeout(r,2500));

@@ -188,8 +188,8 @@ ul.tips li{margin:8px 0}
 .rnd{flex:none;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;font-size:1.25rem;background:var(--card2);border:1px solid var(--line);padding:0}
 .rnd.pri{background:var(--accent);border-color:var(--accent);color:#fff}
 .rnd:active{transform:scale(.94)}
-.seg{display:flex;background:rgba(255,255,255,.14);border-radius:12px;padding:3px;margin-top:10px}
-.seg button{flex:1;min-height:40px;border:0;border-radius:10px;background:none;color:#dfe5f5;font-weight:700;font-size:.9rem}
+.seg{display:flex;background:rgba(255,255,255,.14);border-radius:12px;padding:3px;margin-top:10px;overflow-x:auto;scrollbar-width:none}.seg::-webkit-scrollbar{display:none}
+.seg button{flex:1 0 auto;min-width:76px;padding:0 10px;white-space:nowrap;min-height:40px;border:0;border-radius:10px;background:none;color:#dfe5f5;font-weight:700;font-size:.9rem}
 .seg button.on{background:#fff;color:var(--navy)}
 #ai.on{animation:fade .25s ease both}
 .aihead{display:flex;justify-content:space-between;align-items:center;gap:8px}
@@ -272,7 +272,7 @@ ul.tips li{margin:8px 0}
       </span>
     </div>
     <h1 id="hello">Bonsoir, París</h1>
-    <p id="helloSub">Tu guía de 2 días desde el Adagio Tour Eiffel</p>
+    <p id="helloSub">Tu guía de París desde el Adagio Tour Eiffel</p>
   </div>
 
   <div class="pad lift stack">
@@ -293,16 +293,7 @@ ul.tips li{margin:8px 0}
   </div>
 
   <h2 class="h2">Tu plan</h2>
-  <div class="pad stack">
-    <button class="card row" data-go="d1" style="border:1px solid var(--line);padding:14px 16px">
-      <span class="em">🌙</span><span class="t">Domingo 29 · Noche<small>Torre Eiffel, Trocadéro, Arco del Triunfo, Campos Elíseos</small></span>
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg>
-    </button>
-    <button class="card row" data-go="d2" style="border:1px solid var(--line);padding:14px 16px">
-      <span class="em">☀️</span><span class="t">Lunes 30 · Día completo<small>Notre-Dame, Sainte-Chapelle, Louvre, Montmartre</small></span>
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg>
-    </button>
-  </div>
+  <div class="pad stack" id="homeDays"></div>
 
   <h2 class="h2">Tu hotel</h2>
   <div class="pad">
@@ -322,30 +313,17 @@ ul.tips li{margin:8px 0}
   </div>
 </section>
 
-<!-- ================= DÍA 1 ================= -->
-<section id="d1">
+<!-- ================= PLAN (un día cada vez) ================= -->
+<section id="plan">
   <div class="top">
-    <h1>🌙 Domingo 29 · París de noche</h1>
-    <p id="d1sub">Empiezas a las 17:30 desde el hotel</p>
-    <div class="bar"><i id="d1bar"></i></div>
-    <div class="seg"><button data-t="d1">Domingo 29</button><button data-t="d2">Lunes 30</button></div>
+    <h1 id="planH1"></h1>
+    <p id="planSub"></p>
+    <div class="bar"><i id="planBar"></i></div>
+    <div class="seg" id="planSeg"></div>
     <button class="planchip" data-ai="plans">📋 <span class="pname">Plan original</span> · Cambiar</button>
   </div>
-  <div class="pad basewarn" style="margin-top:14px"><div class="warn">El Museo de Orsay cierra a las 18:00 y los lunes no abre, así que queda fuera. El plan de hoy es todo nocturno.</div></div>
-  <div class="tl" id="day1"></div>
-</section>
-
-<!-- ================= DÍA 2 ================= -->
-<section id="d2">
-  <div class="top">
-    <h1>☀️ Lunes 30 · Los imprescindibles</h1>
-    <p id="d2sub">Sal del hotel a las 08:15</p>
-    <div class="bar"><i id="d2bar"></i></div>
-    <div class="seg"><button data-t="d1">Domingo 29</button><button data-t="d2">Lunes 30</button></div>
-    <button class="planchip" data-ai="plans">📋 <span class="pname">Plan original</span> · Cambiar</button>
-  </div>
-  <div class="pad basewarn" style="margin-top:14px"><div class="warn">⚠️ El Louvre avisa de que el <b>lunes 30/11 puede abrir más tarde y tener salas cerradas</b>. Míralo en su web la noche anterior, antes de reservar.</div></div>
-  <div class="tl" id="day2"></div>
+  <div class="pad" id="planWarn" style="margin-top:14px"></div>
+  <div class="tl" id="planList"></div>
 </section>
 
 <!-- ================= ASISTENTE ================= -->
@@ -676,26 +654,43 @@ const METRO_C={1:"l1",2:"l2",6:"l6",10:"l10",12:"l12"};
 const rich=x=>escH(x).replace(/\*\*([^*]+)\*\*/g,"<b>$1</b>")
   .replace(/\{(RER|M|B)\s?([0-9A-Za-z]{1,4})\}/g,(_,t,n)=>`<span class="line ${t==="B"?"bus":t==="RER"?"lc":(METRO_C[n]||"lx")}">${n}</span>`);
 const safeUrl=u=>/^https:\/\/[^\s"'<>]+$/.test(String(u||""))?u:null;
-const BASE_PLAN={id:"base",name:"Plan original",stops:BASE_STOPS.map(s=>Object.assign({},s,{text:toMarks(s.text),go:s.go.map(toMarks),back:s.back.map(toMarks)}))};
+const BASE_PLAN={id:"base",name:"Plan original",stops:BASE_STOPS.map(s=>{const o=Object.assign({},s,{date:s.day===1?"2026-11-29":"2026-11-30",text:toMarks(s.text),go:s.go.map(toMarks),back:s.back.map(toMarks)}); delete o.day; return o})};
+// Cabecera y aviso del plan original, por día.
+const BASE_DAY={"2026-11-29":{h1:"🌙 Domingo 29 · París de noche",sub:"Empiezas a las 17:30 desde el hotel",warn:"El Museo de Orsay cierra a las 18:00 y los lunes no abre, así que queda fuera. El plan de hoy es todo nocturno."},
+  "2026-11-30":{h1:"☀️ Lunes 30 · Los imprescindibles",sub:"Sal del hotel a las 08:15",warn:"⚠️ El Louvre avisa de que el <b>lunes 30/11 puede abrir más tarde y tener salas cerradas</b>. Míralo en su web la noche anterior, antes de reservar."}};
 let plans=[], PLAN=BASE_PLAN, STOPS=BASE_PLAN.stops;
+/* Cada parada lleva su fecha (AAAA-MM-DD). El plan original es del domingo 29 y el lunes 30 de noviembre. */
+const TRIP_START="2026-11-29";
+const pad2=n=>String(n).padStart(2,"0");
+const isoOf=d=>d.getFullYear()+"-"+pad2(d.getMonth()+1)+"-"+pad2(d.getDate());
+const dateOf=iso=>{const a=iso.split("-");return new Date(+a[0],+a[1]-1,+a[2])};
+const todayISO=()=>isoOf(new Date());
+const addDays=(iso,n)=>{const d=dateOf(iso);d.setDate(d.getDate()+n);return isoOf(d)};
+const WD=["Domingo","Lunes","Martes","Miércoles","Jueves","Viernes","Sábado"], MO=["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"];
+// «Martes 1 dic» (largo) o «Mar 1» (corto); el mes solo si no es noviembre de 2026.
+function dLabel(iso,short){const d=dateOf(iso), w=WD[d.getDay()], m=(d.getMonth()===10&&d.getFullYear()===2026)?"":" "+MO[d.getMonth()];
+  return (short?w.slice(0,3):w)+" "+d.getDate()+m}
+const dateIcon=iso=>({"2026-11-29":"🌙","2026-11-30":"☀️"})[iso]||"📅";
+const planDates=st=>[...new Set((st||STOPS).map(s=>s.date))].sort();
 const planById=id=>id==="base"?BASE_PLAN:plans.find(p=>p.id===id);
 // Convierte lo que propone el asistente en paradas válidas para la app.
 function normStops(list){
   const seen={}, arr=x=>(Array.isArray(x)?x:x?[x]:[]).map(v=>String(v)).filter(Boolean);
   return (Array.isArray(list)?list:[]).map((s,i)=>{
-    s=s||{}; const day=+s.day===2?2:1, m=String(s.start||"").match(/(\d{1,2})[:.h](\d{2})/);
+    s=s||{}; const m=String(s.start||"").match(/(\d{1,2})[:.h](\d{2})/);
+    const date=/^\d{4}-\d{2}-\d{2}$/.test(String(s.date||""))?s.date:(+s.day>=1&&+s.day<=60)?addDays(TRIP_START,+s.day-1):todayISO();
     let id=String(s.id||"").replace(/[^\w-]/g,"").slice(0,24);
     if(!id||seen[id]) id="x"+Date.now().toString(36)+i; seen[id]=1;
-    return {id,day,start:m?m[1].padStart(2,"0")+":"+m[2]:"09:00",dur:Math.max(10,Math.min(600,+s.dur||60)),
+    return {id,date,start:m?m[1].padStart(2,"0")+":"+m[2]:"09:00",dur:Math.max(10,Math.min(600,+s.dur||60)),
       ico:String(s.ico||"📍").slice(0,4),tag:String(s.tag||""),title:String(s.title||"Parada"),sum:String(s.sum||""),text:String(s.text||""),
       go:arr(s.go),back:arr(s.back),from:String(s.from||HOTEL),to:String(s.to||s.title||""),mode:s.mode==="walking"?"walking":undefined,
       optional:!!s.optional,links:(Array.isArray(s.links)?s.links:[]).map(l=>Array.isArray(l)?l:[l&&l.label,l&&l.url]).filter(l=>l[0]&&safeUrl(l[1])).map(l=>[String(l[0]),l[1]])};
-  }).filter(s=>s.title).sort((a,b)=>a.day-b.day||a.start.localeCompare(b.start));
+  }).filter(s=>s.title).sort((a,b)=>a.date.localeCompare(b.date)||a.start.localeCompare(b.start));
 }
 
 /* ===================== Estado ===================== */
 const store={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-plans=store.get("plans",[]).filter(p=>p&&p.id&&Array.isArray(p.stops));
+plans=store.get("plans",[]).filter(p=>p&&p.id&&Array.isArray(p.stops)).map(p=>Object.assign(p,{stops:normStops(p.stops)}));
 PLAN=planById(store.get("planActive","base"))||BASE_PLAN; STOPS=PLAN.stops;
 function setPlan(id){PLAN=planById(id)||BASE_PLAN; STOPS=PLAN.stops; store.set("planActive",PLAN.id); setOpen(""); renderAll(); touch("active")}
 function savePlans(){store.set("plans",plans)}
@@ -817,7 +812,7 @@ function newSyncCode(){
 let done=store.get("done",{}), openId=store.get("open","");
 const setOpen=id=>{openId=id;store.set("open",id)};
 const $=s=>document.querySelector(s), $$=s=>document.querySelectorAll(s);
-const when=s=>{const p=s.start.split(":");return new Date(2026,10,s.day===1?29:30,+p[0],+p[1])};
+const when=s=>{const p=s.start.split(":"), d=dateOf(s.date); d.setHours(+p[0],+p[1]); return d};
 function nextStop(){
   const now=Date.now(), pend=STOPS.filter(s=>!done[s.id]&&!s.optional);
   return pend.find(s=>when(s).getTime()+s.dur*60000>now)||pend[0]||null;
@@ -826,14 +821,15 @@ function whenLabel(s){
   const now=new Date(), w=when(s);
   if(now>=w && now.getTime()<w.getTime()+s.dur*60000) return "Ahora";
   if(now.toDateString()===w.toDateString()) return (now<w?"Hoy a las ":"Pendiente · ")+s.start;
-  return (s.day===1?"Domingo ":"Lunes ")+s.start;
+  return dLabel(s.date)+" · "+s.start;
 }
 const CHEV='<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg>';
 
 /* ===================== Render ===================== */
-function renderDay(day){
-  const list=STOPS.filter(s=>s.day===day), nx=nextStop(), open=openId;
-  $("#day"+day).innerHTML=list.map((s,i)=>`
+function renderDay(){
+  const ds=planDates(); if(!ds.includes(curDate)) curDate=planDefault();
+  const day=curDate, list=STOPS.filter(s=>s.date===day), nx=nextStop(), open=openId;
+  $("#planList").innerHTML=list.map((s,i)=>`
   <article class="stop ${done[s.id]?"done":""} ${nx&&nx.id===s.id?"now":""} ${open===s.id?"open":""}" id="s-${s.id}">
     <button class="stop-head" data-toggle="${s.id}" aria-expanded="${open===s.id}">
       <span class="num">${done[s.id]?"✓":escH(s.ico)}</span>
@@ -857,12 +853,13 @@ function renderDay(day){
     </div></div></div>
   </article>`).join("")||`<div class="pad"><p class="muted">Este plan no tiene paradas este día. Pídele al asistente que añada alguna.</p></div>`;
   const main=list.filter(s=>!s.optional), n=main.filter(s=>done[s.id]).length;
-  $("#d"+day+"bar").style.width=(main.length?100*n/main.length:0)+"%";
-  const sec=$("#d"+day), base=PLAN.id==="base";
-  if(!sec.dataset.h1){sec.dataset.h1=sec.querySelector("h1").textContent; sec.dataset.sub=$("#d"+day+"sub").textContent}
-  sec.querySelector("h1").textContent=base?sec.dataset.h1:(day===1?"🌙 Domingo 29":"☀️ Lunes 30")+" · "+PLAN.name;
-  $("#d"+day+"sub").textContent=base?sec.dataset.sub:list.length?"Primera parada a las "+list[0].start+" · "+list.length+(list.length===1?" parada":" paradas"):"Sin paradas";
-  sec.querySelector(".basewarn").hidden=!base;
+  $("#planBar").style.width=(main.length?100*n/main.length:0)+"%";
+  const bd=PLAN.id==="base"&&BASE_DAY[day];
+  $("#planH1").textContent=bd?bd.h1:dateIcon(day)+" "+dLabel(day)+(day===todayISO()?" · Hoy":"");
+  $("#planSub").textContent=bd?bd.sub:(PLAN.id==="base"?"":PLAN.name+" · ")+(list.length?"Primera parada a las "+list[0].start+" · "+list.length+(list.length===1?" parada":" paradas"):"Sin paradas");
+  $("#planWarn").innerHTML=bd?`<div class="warn">${bd.warn}</div>`:""; $("#planWarn").hidden=!bd;
+  $("#planSeg").innerHTML=(ds.length?ds:[day]).map(d=>`<button data-ai="pday" data-d="${d}" class="${d===day?"on":""}">${dLabel(d,true)}${d===todayISO()?" · Hoy":""}</button>`).join("");
+  const on=$("#planSeg .on"); if(on) $("#planSeg").scrollLeft=on.offsetLeft-40;
   $$(".pname").forEach(e=>e.textContent=PLAN.name);
 }
 function renderHome(){
@@ -879,24 +876,30 @@ function renderHome(){
     </div>${prog}`
   : `<span class="big">🎉</span><div class="eyebrow">Plan completado</div><h3>¡Has visto todo París!</h3><p class="muted">Solo queda volver al hotel y descansar.</p>${prog}`;
 }
-function renderAll(){renderDay(1);renderDay(2);renderHome()}
+function renderHomeDays(){
+  $("#homeDays").innerHTML=planDates().map(d=>{const l=STOPS.filter(s=>s.date===d&&!s.optional);
+    return `<button class="card row" data-ai="pday" data-d="${d}" data-show="1" style="border:1px solid var(--line);padding:14px 16px">
+      <span class="em">${dateIcon(d)}</span><span class="t">${dLabel(d)}${d===todayISO()?" · Hoy":""}<small>${escH(l.slice(0,4).map(s=>s.title).join(", ")||"Sin paradas")}</small></span>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></button>`}).join("");
+}
+function renderAll(){renderDay();renderHome();renderHomeDays()}
 
 /* ===================== Navegación ===================== */
-let tab="home", planTab=store.get("day",null);
-function planDefault(){const d=new Date();return d.getFullYear()===2026&&d.getMonth()===10&&d.getDate()>=30?"d2":"d1"}
+let tab="home", curDate=store.get("pday",null);
+// Día que se enseña al abrir el plan: hoy si tiene paradas; si no, el siguiente con paradas; si no, el último.
+function planDefault(){const ds=planDates(), t=todayISO(); return ds.find(d=>d>=t)||ds[ds.length-1]||t}
+if(curDate&&curDate<todayISO()) curDate=null;
+function setDay(d){curDate=d; store.set("pday",d); renderDay()}
 function show(t,opt){
-  if(t==="plan") t=planTab||planDefault();
-  const isDay=t==="d1"||t==="d2";
-  if(isDay){planTab=t;store.set("day",t)}
+  if(t==="d1"||t==="d2") t="plan";
   tab=t;
   $$("main section").forEach(s=>s.classList.toggle("on",s.id===t));
-  $$(".tabbar button").forEach(b=>b.classList.toggle("on",b.dataset.t===t||(b.dataset.t==="plan"&&isDay)));
-  $$(".seg button").forEach(b=>b.classList.toggle("on",b.dataset.t===t));
+  $$(".tabbar button").forEach(b=>b.classList.toggle("on",b.dataset.t===t));
   if(t==="ai") aiEnter(); else if(!(opt&&opt.keep)) window.scrollTo(0,0);
 }
 function openStop(id){
   const s=STOPS.find(x=>x.id===id); if(!s) return;
-  setOpen(id); renderDay(1); renderDay(2); show("d"+s.day,{keep:true});
+  setOpen(id); curDate=s.date; store.set("pday",s.date); renderDay(); show("plan",{keep:true});
   requestAnimationFrame(()=>{const el=$("#s-"+id); if(el) window.scrollTo({top:el.getBoundingClientRect().top+window.scrollY-110,behavior:"smooth"})});
 }
 // El botón Atrás de Android llama a esto: vuelve a Inicio antes de salir de la app.
@@ -995,11 +998,12 @@ const AI={msgs:store.get("aimsgs",[]),busy:false,req:null,cur:null,img:null,stat
 let spent=store.get("spent",0);
 
 function systemText(){
-  const plan=d=>STOPS.filter(s=>s.day===d).map(s=>`- ${s.start} ${s.title}${s.optional?" (opcional)":""}: ${s.sum}`).join("\n");
-  const full=JSON.stringify(STOPS.map(s=>{const o={id:s.id,day:s.day,start:s.start,dur:s.dur,ico:s.ico,tag:s.tag,title:s.title,sum:s.sum,text:s.text,go:s.go,back:s.back,from:s.from,to:s.to};
+  const plan=d=>STOPS.filter(s=>s.date===d).map(s=>`- ${s.start} ${s.title}${s.optional?" (opcional)":""}: ${s.sum}`).join("\n");
+  const byDay=planDates().map(d=>`Plan del ${dLabel(d).toLowerCase()} (${d})\n${plan(d)}`).join("\n\n")||"El plan activo no tiene paradas.";
+  const full=JSON.stringify(STOPS.map(s=>{const o={id:s.id,date:s.date,start:s.start,dur:s.dur,ico:s.ico,tag:s.tag,title:s.title,sum:s.sum,text:s.text,go:s.go,back:s.back,from:s.from,to:s.to};
     if(s.mode) o.mode=s.mode; if(s.optional) o.optional=true; if(s.links&&s.links.length) o.links=s.links.map(l=>({label:l[0],url:l[1]})); return o}));
   const others=[BASE_PLAN].concat(plans).filter(p=>p.id!==PLAN.id).map(p=>"«"+p.name+"»");
-  return `Eres el asistente de viaje privado de un viajero hispanohablante que visita París el domingo 29 y el lunes 30 de noviembre de 2026. Vives dentro de su app «Guía París» y eres su guía local de confianza.
+  return `Eres el asistente de viaje privado de un viajero hispanohablante que está de viaje en París: llegó el domingo 29 de noviembre de 2026 y puede alargar el viaje los días que quiera. Vives dentro de su app «Guía París» y eres su guía local de confianza.
 
 Datos del viaje
 - Hotel: Adagio Paris Tour Eiffel, 14 rue du Théâtre, 75015 París. Paradas cercanas: Bir-Hakeim y Dupleix (metro 6), Charles Michels (metro 10) y Champ de Mars–Tour Eiffel (RER C).
@@ -1008,11 +1012,7 @@ Datos del viaje
 
 Plan activo: «${PLAN.name}»${others.length?" (el viajero también tiene guardados: "+others.join(", ")+")":""}
 
-Plan del domingo 29
-${plan(1) || "- Sin paradas"}
-
-Plan del lunes 30
-${plan(2) || "- Sin paradas"}
+${byDay}
 
 Plan activo completo, en el formato de la herramienta guardar_plan:
 ${full}
@@ -1030,8 +1030,8 @@ Cambiar el plan o crear uno nuevo
 - Si el viajero te pide cambiar el plan (mover, quitar, añadir o reordenar paradas, cambiar horas, adaptarlo a la lluvia o al cansancio) o hacer un plan distinto, usa la herramienta guardar_plan. Si solo pregunta o pide ideas sin querer cambiar nada todavía, responde sin usarla y ofrécete a cambiar el plan.
 - accion "modificar" cambia el plan activo; usa "crear" cuando pida un plan nuevo, alternativo o un plan B, o quiera conservar el actual. Ponle un nombre corto y claro, por ejemplo «Plan B lluvia» o «Lunes tranquilo».
 - Antes de llamar a la herramienta, escribe en una o tres frases qué cambias y por qué. El viajero verá la propuesta con un botón para aplicarla: no digas que ya está cambiado. Si el mensaje es [voz], dilo en una o dos frases.
-- Envía siempre el plan completo, con las paradas de los dos días, no solo las que cambian. Conserva el id y el texto de las paradas que no cambian; las paradas nuevas van sin id.
-- Solo hay dos días: day 1 es el domingo 29 y day 2 el lunes 30.
+- Envía siempre el plan completo, con las paradas de todos sus días, no solo las que cambian. Conserva el id y el texto de las paradas que no cambian; las paradas nuevas van sin id.
+- Cada parada lleva su fecha en date (AAAA-MM-DD). Puedes planificar cualquier día, también los siguientes al lunes 30; calcula «hoy», «mañana» o «el jueves» a partir de la fecha de hoy que viene en el contexto automático. Si el viajero quiere un plan solo para otros días, puedes crear un plan nuevo con solo esos días.
 - Haz planes realistas: respeta horarios de apertura y días de cierre, deja tiempo para los desplazamientos y para comer, y encadena las horas. En una parada nueva, from es el destino de la parada anterior del mismo día (o el hotel si es la primera) y to es la dirección o el nombre del sitio para Google Maps. mode es "walking" si se va a pie.
 - go son los pasos para llegar y back los pasos para volver al hotel desde allí, frases cortas. Sin HTML. Para las líneas usa estas marcas: {M6} metro 6, {RERC} RER C, {B42} bus 42; y **negrita** para estaciones y direcciones. En links pon solo webs oficiales.`;
 }
@@ -1042,9 +1042,9 @@ const PLAN_TOOL={name:"guardar_plan",
     accion:{type:"string",enum:["modificar","crear"],description:"modificar = cambiar el plan activo; crear = guardar un plan nuevo y conservar el actual"},
     nombre:{type:"string",description:"Nombre corto del plan"},
     cambios:{type:"string",description:"Resumen en una frase de lo que cambia"},
-    paradas:{type:"array",description:"Todas las paradas de los dos días, en orden",items:{type:"object",properties:{
+    paradas:{type:"array",description:"Todas las paradas del plan, de todos sus días, en orden",items:{type:"object",properties:{
       id:{type:"string",description:"El id de la parada si ya existía; vacío si es nueva"},
-      day:{type:"integer",enum:[1,2],description:"1 = domingo 29, 2 = lunes 30"},
+      date:{type:"string",description:"Fecha de la parada, AAAA-MM-DD"},
       start:{type:"string",description:"Hora de inicio HH:MM"},
       dur:{type:"integer",description:"Duración en minutos"},
       ico:{type:"string",description:"Un emoji"},
@@ -1059,14 +1059,14 @@ const PLAN_TOOL={name:"guardar_plan",
       mode:{type:"string",enum:["walking","transit"]},
       optional:{type:"boolean"},
       links:{type:"array",items:{type:"object",properties:{label:{type:"string"},url:{type:"string"}},required:["label","url"]}}
-    },required:["day","start","dur","ico","title","sum","text","go","back","from","to"]}}
+    },required:["date","start","dur","ico","title","sum","text","go","back","from","to"]}}
   },required:["accion","nombre","paradas"]}};
 const toolNote=t=>t.state==="applied"?"El viajero ha aplicado la propuesta: ahora su plan activo es «"+(t.planName||t.input.nombre)+"».":
   t.state==="discarded"?"El viajero ha descartado la propuesta; su plan no ha cambiado.":"El viajero todavía no ha aplicado esta propuesta.";
 
 function ctxLine(){
   const d=new Date(), nx=nextStop();
-  let s="[Contexto automático · "+d.toLocaleString("es-ES",{weekday:"long",day:"numeric",month:"long",hour:"2-digit",minute:"2-digit"})+", hora local";
+  let s="[Contexto automático · "+d.toLocaleString("es-ES",{weekday:"long",day:"numeric",month:"long",year:"numeric",hour:"2-digit",minute:"2-digit"})+", hora local · hoy es "+isoOf(d);
   s+=" · Plan activo: "+PLAN.name; if(nx) s+=" · Siguiente parada del plan: "+nx.title;
   if(cfg.loc&&AI.loc&&Date.now()-AI.loc.t<900000) s+=" · Ubicación del viajero: "+AI.loc.lat.toFixed(5)+", "+AI.loc.lon.toFixed(5)+" (precisión "+Math.round(AI.loc.acc)+" m)";
   return s+"]";
@@ -1244,11 +1244,11 @@ function bubble(m,i){
 }
 function planCard(m,i){
   const t=m.tool, st=normStops(t.input.paradas), modi=t.input.accion==="modificar"&&t.base!=="base";
-  const day=d=>{const l=st.filter(s=>s.day===d); return `<div class="pd">${d===1?"Domingo 29":"Lunes 30"}</div>`+(l.length?`<ul>${l.map(s=>`<li class="${s.optional?"opt":""}">${s.start} ${escH(s.ico)} ${escH(s.title)}${s.optional?" (opcional)":""}</li>`).join("")}</ul>`:`<p class="muted">Sin paradas</p>`)};
+  const day=d=>{const l=st.filter(s=>s.date===d); return `<div class="pd">${dLabel(d)}</div>`+(l.length?`<ul>${l.map(s=>`<li class="${s.optional?"opt":""}">${s.start} ${escH(s.ico)} ${escH(s.title)}${s.optional?" (opcional)":""}</li>`).join("")}</ul>`:`<p class="muted">Sin paradas</p>`)};
   const foot=t.state==="applied"?`<div class="st" style="color:var(--ok)">✓ Aplicado: «${escH(t.planName||t.input.nombre)}»</div><div class="pa"><button data-t="plan">Ver el plan</button></div>`
     :t.state==="discarded"?`<div class="st muted">Propuesta descartada</div>`
     :`<div class="pa"><button class="go" data-ai="plan-apply" data-i="${i}">✓ Aplicar</button><button data-ai="plan-discard" data-i="${i}">Descartar</button></div>`;
-  return `<div class="plancard"><div class="eyebrow">${modi?"Cambios en tu plan":"Plan nuevo"}</div><div class="pn">📋 ${escH(t.input.nombre||"Plan")}</div>${t.input.cambios?`<p class="muted" style="margin:0 0 4px">${escH(t.input.cambios)}</p>`:""}${day(1)}${day(2)}${foot}</div>`;
+  return `<div class="plancard"><div class="eyebrow">${modi?"Cambios en tu plan":"Plan nuevo"}</div><div class="pn">📋 ${escH(t.input.nombre||"Plan")}</div>${t.input.cambios?`<p class="muted" style="margin:0 0 4px">${escH(t.input.cambios)}</p>`:""}${planDates(st).map(day).join("")||'<p class="muted">Sin paradas</p>'}${foot}</div>`;
 }
 function uniqueName(n){let k=1,x=n; while([BASE_PLAN].concat(plans).some(p=>p.name===x)) x=n+" ("+(++k)+")"; return x}
 function applyProposal(i){
@@ -1260,8 +1260,8 @@ function applyProposal(i){
   touch("plans",p.id); savePlans(); setPlan(p.id); t.state="applied"; t.planName=p.name; saveChat(); renderChat(); toast("✓ Plan aplicado: "+p.name);
 }
 function renderPlans(){
-  $("#plansList").innerHTML=[BASE_PLAN].concat(plans).map(p=>{const n1=p.stops.filter(s=>s.day===1).length,n2=p.stops.filter(s=>s.day===2).length, on=p.id===PLAN.id;
-    return `<div class="prow"><div class="pi"><b>${escH(p.name)}</b><span class="muted">Domingo ${n1} · Lunes ${n2} paradas</span></div>
+  $("#plansList").innerHTML=[BASE_PLAN].concat(plans).map(p=>{const nd=planDates(p.stops), on=p.id===PLAN.id;
+    return `<div class="prow"><div class="pi"><b>${escH(p.name)}</b><span class="muted">${nd.length?(nd.length===1?dLabel(nd[0]):dLabel(nd[0],true)+" – "+dLabel(nd[nd.length-1],true))+" · ":""}${p.stops.length} paradas</span></div>
       <button class="${on?"on":""}" data-ai="plan-use" data-id="${p.id}">${on?"✓ Activo":"Usar"}</button>
       ${p.id==="base"?"":`<button data-ai="share-one" data-id="${p.id}" aria-label="Compartir">📤</button><button class="del" data-ai="plan-del" data-id="${p.id}" aria-label="Borrar">🗑️</button>`}</div>`}).join("");
   $("#shareAllBtn").hidden=!plans.length;
@@ -1378,6 +1378,7 @@ function aiAction(a,el){
       if(PLAN.id===id) setPlan("base"); renderPlans(); toast("Plan borrado"); break; }
     case "plan-ask": closeSheets(); show("ai"); { const q=$("#q"); if(!q.value) q.value="Cambia mi plan: "; setTimeout(()=>{q.focus(); q.setSelectionRange(q.value.length,q.value.length)},250) } break;
     case "plan-apply": applyProposal(+el.dataset.i); break;
+    case "pday": setDay(el.dataset.d); if(el.dataset.show) show("plan"); break;
     case "sync-new": syncConnect(newSyncCode()); break;
     case "sync-join": syncConnect($("#syncCodeIn").value); break;
     case "sync-off": syncStop(); SY.code=""; store.set("syncCode",""); SY.state=""; paintSync(); toast("Sincronización desactivada en este móvil"); break;
