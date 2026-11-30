@@ -536,6 +536,17 @@ ul.tips li{margin:8px 0}
     <label class="tog"><input type="checkbox" data-cfg="loop"><span>Conversación manos libres<small>Tras cada respuesta hablada vuelve a escucharte.</small></span></label>
     <label class="tog"><input type="checkbox" data-cfg="loc"><span>Usar mi ubicación<small>Para preguntas como «¿qué hay cerca?». Se envía a Claude con tu pregunta.</small></span></label>
 
+    <h4>Sincronizar entre móviles</h4>
+    <p class="muted" style="margin-bottom:8px">Planes, plan activo, paradas visitadas y chat iguales en tus móviles. En el primero pulsa «Crear código»; en el otro escribe ese código y pulsa «Conectar».</p>
+    <p id="syncState" style="font-weight:700;margin-bottom:8px"></p>
+    <input class="field" id="syncUrlIn" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://…firebasedatabase.app" aria-label="URL de la base de datos de Firebase">
+    <input class="field" id="syncCodeIn" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Código, p. ej. PARIS-ABCD-EFGH-JKLM-NPQR" aria-label="Código de sincronización" style="margin-top:8px">
+    <div class="acts">
+      <button class="btn" data-ai="sync-new">✨ Crear código</button>
+      <button class="btn pri" data-ai="sync-join">🔗 Conectar</button>
+      <button class="btn wide" data-ai="sync-off" id="syncOffBtn">Desconectar este móvil</button>
+    </div>
+
     <h4>Gasto estimado</h4>
     <p><b id="spent">0,00 $</b> <span class="muted">desde el último reinicio. Es una estimación; el dato real está en la consola.</span></p>
     <div class="acts">
@@ -686,8 +697,105 @@ function normStops(list){
 const store={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 plans=store.get("plans",[]).filter(p=>p&&p.id&&Array.isArray(p.stops));
 PLAN=planById(store.get("planActive","base"))||BASE_PLAN; STOPS=PLAN.stops;
-function setPlan(id){PLAN=planById(id)||BASE_PLAN; STOPS=PLAN.stops; store.set("planActive",PLAN.id); setOpen(""); renderAll()}
+function setPlan(id){PLAN=planById(id)||BASE_PLAN; STOPS=PLAN.stops; store.set("planActive",PLAN.id); setOpen(""); renderAll(); touch("active")}
 function savePlans(){store.set("plans",plans)}
+
+/* ===================== Sincronización entre móviles =====================
+   Firebase Realtime Database por REST: /sync/<código>.json guarda
+   plans/<id> {t,name,s}, deleted/<id> t, active {t,id}, done/<id> {t,v} y chat {t,s}.
+   Cada dato lleva la hora del último cambio y gana el más reciente. */
+const FB_URL_DEFAULT="";
+const SY={url:store.get("syncUrl",FB_URL_DEFAULT)||FB_URL_DEFAULT,code:store.get("syncCode",""),
+  meta:Object.assign({plans:{},deleted:{},active:0,done:{},chat:0},store.get("syncMeta",{})),
+  es:null,timer:null,busy:false,again:false,state:"",ok:false};
+const syncOn=()=>!!(SY.url&&SY.code);
+const syncBase=()=>SY.url.replace(/\/+$/,"")+"/sync/"+encodeURIComponent(SY.code);
+function touch(kind,id){
+  const t=Date.now(); if(id==null) SY.meta[kind]=t; else SY.meta[kind][id]=t;
+  store.set("syncMeta",SY.meta); syncSoon();
+}
+function syncSoon(d){ if(!syncOn()) return; clearTimeout(SY.timer); SY.timer=setTimeout(syncNow,d==null?500:d) }
+function syncState(s,ok){SY.state=s; SY.ok=!!ok; const el=document.getElementById("syncState"); if(el) paintSync()}
+async function syncNow(){
+  if(!syncOn()) return; if(SY.busy){SY.again=true; return} SY.busy=true;
+  try{
+    const r=await fetch(syncBase()+".json",{cache:"no-store"});
+    if(!r.ok) throw new Error(r.status===401||r.status===403?"Firebase no da permiso: revisa las reglas de la base de datos":"Error "+r.status);
+    const R=(await r.json())||{}, M=SY.meta, patch={}, ch={};
+    // 1. Planes borrados
+    const rd=R.deleted||{};
+    Object.keys(rd).forEach(id=>{ if(+rd[id]>(M.deleted[id]||0)) M.deleted[id]=+rd[id] });
+    Object.keys(M.deleted).forEach(id=>{ if(M.deleted[id]>(+rd[id]||0)) patch["deleted/"+id]=M.deleted[id] });
+    const gone=id=>(M.deleted[id]||0)>=(M.plans[id]||1);
+    // 2. Planes
+    const rp=R.plans||{};
+    Object.keys(rp).forEach(id=>{ const x=rp[id]; if(!x||!x.t||x.t<=(M.plans[id]||0)||(M.deleted[id]||0)>=x.t) return;
+      let st; try{st=normStops(JSON.parse(x.s))}catch(e){return}
+      const p=plans.find(q=>q.id===id); if(p){p.name=String(x.name||p.name); p.stops=st} else plans.push({id,name:String(x.name||"Plan"),stops:st});
+      M.plans[id]=x.t; ch.plans=1 });
+    const n0=plans.length; plans=plans.filter(p=>!gone(p.id)); if(plans.length!==n0) ch.plans=1;
+    plans.forEach(p=>{ if(!M.plans[p.id]) M.plans[p.id]=1; const rt=(rp[p.id]&&rp[p.id].t)||0;
+      if(M.plans[p.id]>rt) patch["plans/"+p.id]={t:M.plans[p.id],name:p.name,s:JSON.stringify(p.stops)} });
+    // 3. Plan activo
+    const ra=R.active||{};
+    if((ra.t||0)>M.active){ M.active=ra.t; if(ra.id!==PLAN.id){ch.active=1; store.set("planActive",ra.id)} }
+    else if(M.active>(ra.t||0)||(!ra.t&&PLAN.id!=="base")){ if(!M.active) M.active=1; patch.active={t:M.active,id:PLAN.id} }
+    // 4. Paradas visitadas
+    const rdn=R.done||{};
+    Object.keys(rdn).forEach(id=>{ const x=rdn[id]; if(x&&x.t>(M.done[id]||0)){ M.done[id]=x.t; if(!!done[id]!==!!x.v){done[id]=!!x.v; ch.done=1} } });
+    Object.keys(done).forEach(id=>{ if(!M.done[id]&&done[id]) M.done[id]=1 });
+    Object.keys(M.done).forEach(id=>{ const rt=(rdn[id]&&rdn[id].t)||0; if(M.done[id]>rt) patch["done/"+id]={t:M.done[id],v:!!done[id]} });
+    // 5. Chat del asistente (no se toca mientras está respondiendo)
+    const rc=R.chat||{};
+    if((rc.t||0)>M.chat){ if(AI.busy) SY.again=true; else { try{AI.msgs=JSON.parse(rc.s)||[]; store.set("aimsgs",AI.msgs); M.chat=rc.t; ch.chat=1}catch(e){} } }
+    else { const loc=store.get("aimsgs",[]); if(M.chat>(rc.t||0)||(!rc.t&&loc.length)){ if(!M.chat) M.chat=1; patch.chat={t:M.chat,s:JSON.stringify(loc)} } }
+    store.set("syncMeta",M);
+    if(Object.keys(patch).length){
+      const w=await fetch(syncBase()+".json",{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify(patch)});
+      if(!w.ok) throw new Error(w.status===401||w.status===403?"Firebase no da permiso para guardar: revisa las reglas":"Error al guardar "+w.status);
+    }
+    // 6. Pintar lo que llegó del otro móvil
+    if(ch.plans) savePlans();
+    if(ch.done) store.set("done",done);
+    if(ch.plans||ch.active){ const want=store.get("planActive","base"); PLAN=planById(want)||BASE_PLAN; STOPS=PLAN.stops; store.set("planActive",PLAN.id) }
+    if(ch.plans||ch.active||ch.done){ renderAll(); if($("#plansSheet").classList.contains("on")) renderPlans() }
+    if(ch.chat&&tab==="ai") renderChat();
+    if(ch.plans||ch.active||ch.done||ch.chat) toast("🔄 Actualizado desde tu otro móvil");
+    syncState("✓ Sincronizado a las "+new Date().toLocaleTimeString("es-ES",{hour:"2-digit",minute:"2-digit"}),true);
+    syncListen();
+  }catch(e){ syncState("⚠️ Sin sincronizar: "+(e.message&&!/fetch/i.test(e.message)?e.message:"no hay conexión con Firebase")) }
+  finally{ SY.busy=false; if(SY.again){SY.again=false; syncSoon(800)} }
+}
+// Escucha en directo los cambios (eventos del servidor de Firebase).
+function syncListen(){
+  if(SY.es||!syncOn()||!window.EventSource) return;
+  try{
+    const es=new EventSource(syncBase()+".json"); SY.es=es;
+    const on=()=>syncSoon(300);
+    es.addEventListener("put",on); es.addEventListener("patch",on);
+    es.addEventListener("cancel",()=>syncStop()); es.addEventListener("auth_revoked",()=>syncStop());
+  }catch(e){}
+}
+function syncStop(){ if(SY.es){try{SY.es.close()}catch(e){} SY.es=null} }
+function paintSync(){
+  const has=syncOn();
+  $("#syncState").textContent=has?(SY.state||"Conectando…"):"Este móvil no está sincronizado";
+  $("#syncState").style.color=has&&SY.ok?"var(--ok)":"var(--muted)";
+  $("#syncUrlIn").value=SY.url; $("#syncUrlIn").hidden=!!FB_URL_DEFAULT;
+  $("#syncCodeIn").value=SY.code; $("#syncOffBtn").hidden=!has;
+}
+function syncConnect(code){
+  const url=(FB_URL_DEFAULT||$("#syncUrlIn").value).trim().replace(/\/+$/,"");
+  code=String(code||"").toUpperCase().replace(/[^A-Z0-9-]/g,"");
+  if(!/^https:\/\/[a-z0-9.-]+\.(firebaseio\.com|firebasedatabase\.app)$/.test(url)){toast("Pega la URL de tu base de datos de Firebase");return}
+  if(code.replace(/-/g,"").length<16){toast("El código es demasiado corto");return}
+  syncStop(); SY.url=url; SY.code=code; store.set("syncUrl",url); store.set("syncCode",code);
+  syncState("Conectando…"); paintSync(); syncNow();
+}
+function newSyncCode(){
+  const A="ABCDEFGHJKLMNPQRSTUVWXYZ23456789", r=new Uint8Array(20); crypto.getRandomValues(r);
+  let s=""; r.forEach((b,i)=>{ if(i&&i%4===0) s+="-"; s+=A[b%A.length] }); return "PARIS-"+s;
+}
 let done=store.get("done",{}), openId=store.get("open","");
 const setOpen=id=>{openId=id;store.set("open",id)};
 const $=s=>document.querySelector(s), $$=s=>document.querySelectorAll(s);
@@ -794,7 +902,7 @@ document.addEventListener("click",e=>{
     setOpen(was?"":id); return;
   }
   if(el.dataset.done){
-    const id=el.dataset.done; done[id]=!done[id]; store.set("done",done);
+    const id=el.dataset.done; done[id]=!done[id]; store.set("done",done); touch("done",id);
     if(done[id]){setOpen("");toast("✓ Marcado como visitado")}
     renderAll(); return;
   }
@@ -1071,7 +1179,7 @@ function addCost(){
   spent+=tok/1e6+((u.server_tool_use&&u.server_tool_use.web_search_requests)||0)*0.01;
   store.set("spent",spent);
 }
-function saveChat(){store.set("aimsgs",AI.msgs.filter(m=>!m.pending).slice(-40).map(m=>({role:m.role,text:m.text,img:m.img,voice:m.voice,ctx:m.ctx,err:m.err,sources:m.sources,tool:m.tool})))}
+function saveChat(){touch("chat"); store.set("aimsgs",AI.msgs.filter(m=>!m.pending).slice(-40).map(m=>({role:m.role,text:m.text,img:m.img,voice:m.voice,ctx:m.ctx,err:m.err,sources:m.sources,tool:m.tool})))}
 
 /* ---- Voz: el reconocimiento y la lectura los hace Android ---- */
 let EMO; try{EMO=new RegExp("\\p{Extended_Pictographic}","gu")}catch(e){EMO=/[\u2600-\u27BF]/g}
@@ -1131,7 +1239,7 @@ function applyProposal(i){
   const name=String(t.input.nombre||"Mi plan").slice(0,40); let p=planById(t.base);
   if(t.input.accion==="modificar"&&p&&p.id!=="base"){p.name=name; p.stops=st}
   else {p={id:"p"+Date.now().toString(36),name:uniqueName(name),stops:st}; plans.push(p)}
-  savePlans(); setPlan(p.id); t.state="applied"; t.planName=p.name; saveChat(); renderChat(); toast("✓ Plan aplicado: "+p.name);
+  touch("plans",p.id); savePlans(); setPlan(p.id); t.state="applied"; t.planName=p.name; saveChat(); renderChat(); toast("✓ Plan aplicado: "+p.name);
 }
 function renderPlans(){
   $("#plansList").innerHTML=[BASE_PLAN].concat(plans).map(p=>{const n1=p.stops.filter(s=>s.day===1).length,n2=p.stops.filter(s=>s.day===2).length, on=p.id===PLAN.id;
@@ -1165,7 +1273,7 @@ async function openShare(list){
 async function importPlans(){
   let list; try{list=await decodePlans($("#importBox").value)}catch(e){toast("No encuentro un plan en ese texto");return}
   let last=null;
-  list.forEach(x=>{const st=normStops(x&&x.stops); if(!st.length) return; last={id:"p"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),name:uniqueName(String(x.name||"Plan importado").slice(0,40)),stops:st}; plans.push(last)});
+  list.forEach(x=>{const st=normStops(x&&x.stops); if(!st.length) return; last={id:"p"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),name:uniqueName(String(x.name||"Plan importado").slice(0,40)),stops:st}; plans.push(last); touch("plans",last.id)});
   if(!last){toast("Ese mensaje no tiene paradas");return}
   savePlans(); setPlan(last.id); $("#importBox").value=""; closeSheets(); renderPlans(); $("#plansSheet").classList.add("on");
   toast(list.length===1?"✓ Plan importado: "+last.name:"✓ Planes importados");
@@ -1208,6 +1316,7 @@ function paintCfg(){
   $$('[data-ai="mode"]').forEach(b=>b.classList.toggle("pri",b.dataset.m===cfg.mode));
   $$("[data-cfg]").forEach(i=>i.checked=!!cfg[i.dataset.cfg]);
   $("#spent").textContent=spent.toFixed(2).replace(".",",")+" $";
+  paintSync();
 }
 function openCfg(){closeSheets(); paintCfg(); $("#cfgSheet").classList.add("on")}
 document.addEventListener("change",e=>{
@@ -1247,10 +1356,13 @@ function aiAction(a,el){
     case "plan-use": setPlan(el.dataset.id); renderPlans(); toast("Plan activo: "+PLAN.name); break;
     case "plan-del": {
       if(!el.classList.contains("sure")){el.classList.add("sure"); el.textContent="¿Borrar?"; break}
-      const id=el.dataset.id; plans=plans.filter(p=>p.id!==id); savePlans();
+      const id=el.dataset.id; plans=plans.filter(p=>p.id!==id); savePlans(); touch("deleted",id);
       if(PLAN.id===id) setPlan("base"); renderPlans(); toast("Plan borrado"); break; }
     case "plan-ask": closeSheets(); show("ai"); { const q=$("#q"); if(!q.value) q.value="Cambia mi plan: "; setTimeout(()=>{q.focus(); q.setSelectionRange(q.value.length,q.value.length)},250) } break;
     case "plan-apply": applyProposal(+el.dataset.i); break;
+    case "sync-new": syncConnect(newSyncCode()); break;
+    case "sync-join": syncConnect($("#syncCodeIn").value); break;
+    case "sync-off": syncStop(); SY.code=""; store.set("syncCode",""); SY.state=""; paintSync(); toast("Sincronización desactivada en este móvil"); break;
     case "share-one": { const pl=planById(el.dataset.id); if(pl) openShare([pl]); break; }
     case "share-all": if(plans.length) openShare(plans); break;
     case "share-copy": { const ta=$("#shareBox"); ta.removeAttribute("readonly"); ta.select(); ta.setSelectionRange(0,ta.value.length);
@@ -1270,6 +1382,9 @@ function aiAction(a,el){
   const c=store.get("calc",[3,0]); $("#nm").value=c[0]; $("#nb").value=c[1];
   renderAll(); calc(); tick(); weather();
   setInterval(()=>{tick();renderHome()},30000);
+  if(syncOn()) syncNow();
+  setInterval(()=>{ if(!document.hidden) syncSoon(0) },30000);
+  document.addEventListener("visibilitychange",()=>{ if(!document.hidden) syncSoon(0) });
   document.addEventListener("visibilitychange",()=>{if(!document.hidden){tick();renderAll()}});
 })();
 </script>
