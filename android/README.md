@@ -7,6 +7,7 @@
 - El asistente tiene la herramienta `guardar_plan`. Cuando le pides cambiar el plan o hacer uno nuevo, propone el plan completo y en el chat aparece una tarjeta con **Aplicar** y **Descartar**.
 - «Modificar» cambia el plan activo. Si el plan activo es el original, se guarda como plan nuevo: el original no se borra nunca.
 - En la pestaña Plan, el botón «📋 … · Cambiar» abre **Mis planes** para elegir el plan activo o borrar planes.
+- En Mis planes, 📤 comparte un plan (o todos) como un mensaje de texto con el plan comprimido (`GUIAPARIS1:` + deflate en base64url), por WhatsApp o copiándolo. En el otro móvil, 📥 Importar lo añade a Mis planes.
 - Los planes se guardan en el móvil (`localStorage`). Las paradas usan marcas de texto: `{M6}` metro, `{RERC}` RER, `{B42}` bus y `**negrita**`.
 
 ## Reconstruir el APK

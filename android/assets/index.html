@@ -229,6 +229,7 @@ ul.tips li{margin:8px 0}
 .prow button{min-height:40px;padding:4px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card2);font-weight:700}
 .prow button.on{background:var(--ok);border-color:var(--ok);color:#fff}
 .prow button.del.sure{background:var(--accent);border-color:var(--accent);color:#fff}
+.codebox{width:100%;min-height:120px;max-height:200px;font:12px/1.4 ui-monospace,monospace;border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--card2);color:var(--ink);resize:vertical;word-break:break-all}
 .sug{display:grid;gap:8px}
 .sug button{min-height:54px;text-align:left;padding:10px 14px;border-radius:14px;border:1px solid var(--line);background:var(--card);font-weight:700;box-shadow:var(--shadow)}
 .sug button:active{transform:scale(.98)}
@@ -550,7 +551,33 @@ ul.tips li{margin:8px 0}
     <div id="plansList"></div>
     <div class="acts">
       <button class="btn wide" data-ai="plan-ask">✨ Pedir cambios o un plan nuevo al asistente</button>
+      <button class="btn" data-ai="share-all" id="shareAllBtn">📤 Compartir mis planes</button>
+      <button class="btn" data-ai="import-open">📥 Importar</button>
       <button class="btn pri wide" data-ai="close">Hecho</button>
+    </div>
+  </div>
+</div>
+<div class="sheet" id="shareSheet" role="dialog" aria-modal="true" aria-label="Compartir planes">
+  <div>
+    <h3>📤 Compartir</h3>
+    <p class="muted" id="shareWhat"></p>
+    <p class="muted" style="margin-top:6px">Envía este mensaje a tu otro móvil. Allí abre Guía París › Plan › Cambiar › <b>📥 Importar</b> y pégalo.</p>
+    <textarea class="codebox" id="shareBox" readonly></textarea>
+    <div class="acts">
+      <a class="btn pri" id="shareWa" target="_blank" rel="noopener">💬 Enviar por WhatsApp</a>
+      <button class="btn" data-ai="share-copy">📋 Copiar</button>
+      <button class="btn wide" data-ai="plans">Volver</button>
+    </div>
+  </div>
+</div>
+<div class="sheet" id="importSheet" role="dialog" aria-modal="true" aria-label="Importar planes">
+  <div>
+    <h3>📥 Importar planes</h3>
+    <p class="muted">Pega aquí el mensaje que te enviaste desde el otro móvil (mantén pulsado › Pegar). Se añaden a Mis planes sin borrar nada.</p>
+    <textarea class="codebox" id="importBox" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="GUIAPARIS1:…"></textarea>
+    <div class="acts">
+      <button class="btn pri" data-ai="import-do">Importar</button>
+      <button class="btn" data-ai="plans">Volver</button>
     </div>
   </div>
 </div>
@@ -1110,7 +1137,38 @@ function renderPlans(){
   $("#plansList").innerHTML=[BASE_PLAN].concat(plans).map(p=>{const n1=p.stops.filter(s=>s.day===1).length,n2=p.stops.filter(s=>s.day===2).length, on=p.id===PLAN.id;
     return `<div class="prow"><div class="pi"><b>${escH(p.name)}</b><span class="muted">Domingo ${n1} · Lunes ${n2} paradas</span></div>
       <button class="${on?"on":""}" data-ai="plan-use" data-id="${p.id}">${on?"✓ Activo":"Usar"}</button>
-      ${p.id==="base"?"":`<button class="del" data-ai="plan-del" data-id="${p.id}" aria-label="Borrar">🗑️</button>`}</div>`}).join("");
+      ${p.id==="base"?"":`<button data-ai="share-one" data-id="${p.id}" aria-label="Compartir">📤</button><button class="del" data-ai="plan-del" data-id="${p.id}" aria-label="Borrar">🗑️</button>`}</div>`}).join("");
+  $("#shareAllBtn").hidden=!plans.length;
+}
+/* ---- Compartir planes entre móviles: un mensaje de texto con el plan comprimido ---- */
+const b64u=u8=>{let s="";for(let i=0;i<u8.length;i+=8192) s+=String.fromCharCode.apply(null,u8.subarray(i,i+8192)); return btoa(s).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"")};
+const unb64u=s=>{s=s.replace(/-/g,"+").replace(/_/g,"/"); while(s.length%4) s+="="; const b=atob(s), u=new Uint8Array(b.length); for(let i=0;i<b.length;i++) u[i]=b.charCodeAt(i); return u};
+async function pipe(u8,Stream){return new Uint8Array(await new Response(new Blob([u8]).stream().pipeThrough(new Stream("deflate"))).arrayBuffer())}
+async function encodePlans(list){
+  const raw=new TextEncoder().encode(JSON.stringify({v:1,plans:list.map(p=>({name:p.name,stops:p.stops}))}));
+  if(window.CompressionStream){try{return "GUIAPARIS1:"+b64u(await pipe(raw,CompressionStream))}catch(e){}}
+  return "GUIAPARIS0:"+b64u(raw);
+}
+async function decodePlans(text){
+  const m=String(text||"").replace(/\s+/g,"").match(/GUIAPARIS([01]):([A-Za-z0-9_-]+)/); if(!m) throw new Error("code");
+  let u8=unb64u(m[2]); if(m[1]==="1") u8=await pipe(u8,DecompressionStream);
+  const d=JSON.parse(new TextDecoder().decode(u8)); if(!d||!Array.isArray(d.plans)) throw new Error("data");
+  return d.plans;
+}
+async function openShare(list){
+  closeSheets(); $("#shareSheet").classList.add("on"); $("#shareBox").value="Preparando…";
+  const code=await encodePlans(list);
+  const msg=(list.length===1?"Plan «"+list[0].name+"»":list.length+" planes")+" para la app Guía París. Para cargarlo: Plan › Cambiar › 📥 Importar, y pega este mensaje.\n\n"+code;
+  $("#shareWhat").textContent=list.length===1?"Plan «"+list[0].name+"»":"Tus "+list.length+" planes: "+list.map(p=>"«"+p.name+"»").join(", ");
+  $("#shareBox").value=msg; $("#shareWa").href="https://wa.me/?text="+encodeURIComponent(msg);
+}
+async function importPlans(){
+  let list; try{list=await decodePlans($("#importBox").value)}catch(e){toast("No encuentro un plan en ese texto");return}
+  let last=null;
+  list.forEach(x=>{const st=normStops(x&&x.stops); if(!st.length) return; last={id:"p"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),name:uniqueName(String(x.name||"Plan importado").slice(0,40)),stops:st}; plans.push(last)});
+  if(!last){toast("Ese mensaje no tiene paradas");return}
+  savePlans(); setPlan(last.id); $("#importBox").value=""; closeSheets(); renderPlans(); $("#plansSheet").classList.add("on");
+  toast(list.length===1?"✓ Plan importado: "+last.name:"✓ Planes importados");
 }
 function inner(m){
   return (m.text?md(m.text):"")+(m.pending&&AI.status?`<div class="status"><span class="dots"><i></i><i></i><i></i></span>${AI.status}</div>`:"")
@@ -1193,6 +1251,13 @@ function aiAction(a,el){
       if(PLAN.id===id) setPlan("base"); renderPlans(); toast("Plan borrado"); break; }
     case "plan-ask": closeSheets(); show("ai"); { const q=$("#q"); if(!q.value) q.value="Cambia mi plan: "; setTimeout(()=>{q.focus(); q.setSelectionRange(q.value.length,q.value.length)},250) } break;
     case "plan-apply": applyProposal(+el.dataset.i); break;
+    case "share-one": { const pl=planById(el.dataset.id); if(pl) openShare([pl]); break; }
+    case "share-all": if(plans.length) openShare(plans); break;
+    case "share-copy": { const ta=$("#shareBox"); ta.removeAttribute("readonly"); ta.select(); ta.setSelectionRange(0,ta.value.length);
+      let ok=false; try{ok=document.execCommand("copy")}catch(e){} ta.setAttribute("readonly",""); ta.blur();
+      if(!ok&&navigator.clipboard) navigator.clipboard.writeText(ta.value).then(()=>toast("Copiado"),()=>toast("Mantén pulsado el texto para copiarlo")); else toast(ok?"Copiado":"Mantén pulsado el texto para copiarlo"); break; }
+    case "import-open": closeSheets(); $("#importSheet").classList.add("on"); break;
+    case "import-do": importPlans(); break;
     case "plan-discard": { const m=AI.msgs[+el.dataset.i]; if(m&&m.tool){m.tool.state="discarded"; saveChat(); renderChat()} break; }
     case "spent-reset": spent=0; store.set("spent",0); paintCfg(); break;
   }
