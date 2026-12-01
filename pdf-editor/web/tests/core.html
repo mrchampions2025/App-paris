@@ -1,0 +1,21 @@
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><base href="/"><title>core tests</title>
+<style>.text-metrics{font-kerning:none;font-variant-ligatures:none;text-rendering:geometricPrecision;white-space:pre}</style>
+</head>
+<body>
+<script type="module">
+import * as pdflib from '@cantoo/pdf-lib';
+import { Doc } from '/src/pdf/doc.js';
+import * as engine from '/src/pdf/engine.js';
+import * as fonts from '/src/pdf/fonts.js';
+import * as textlines from '/src/pdf/textlines.js';
+import * as exporter from '/src/pdf/exporter.js';
+import * as ocr from '/src/pdf/ocr.js';
+import * as util from '/src/util.js';
+window.T = { pdflib, Doc, engine, fonts, textlines, exporter, ocr, util };
+await fonts.loadFonts();
+window.ready = true;
+</script>
+</body>
+</html>

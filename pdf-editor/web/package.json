@@ -1,0 +1,31 @@
+{
+  "name": "pliego-pdf-web",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Interfaz y motor de edición de Pliego PDF (se empaqueta dentro de la app Android).",
+  "scripts": {
+    "vendor": "node scripts/copy-vendor.mjs",
+    "dev": "npm run vendor && vite --host",
+    "build": "npm run vendor && vite build",
+    "preview": "vite preview --host",
+    "test": "node tests/run.mjs"
+  },
+  "dependencies": {
+    "@cantoo/fontkit": "^2.0.12",
+    "@cantoo/pdf-lib": "^2.11.1",
+    "pdfjs-dist": "^6.5.438",
+    "tesseract.js": "^7.0.0",
+    "tesseract.js-core": "^7.0.0"
+  },
+  "devDependencies": {
+    "@tesseract.js-data/cat": "^1.0.0",
+    "@tesseract.js-data/deu": "^1.0.0",
+    "@tesseract.js-data/eng": "^1.0.0",
+    "@tesseract.js-data/fra": "^1.0.0",
+    "@tesseract.js-data/ita": "^1.0.0",
+    "@tesseract.js-data/por": "^1.0.0",
+    "@tesseract.js-data/spa": "^1.0.0",
+    "vite": "^8.4.0"
+  }
+}

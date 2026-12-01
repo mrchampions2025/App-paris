@@ -23,3 +23,7 @@ Las marcas se guardan en el propio dispositivo (`localStorage`).
 ## Datos
 
 Tarifas de Île-de-France Mobilités y precios de monumentos de 2026, comprobados el 20 de noviembre de 2026. Los horarios, las obras y las huelgas cambian: conviene confirmarlos en las webs oficiales antes de salir.
+
+## Otros proyectos en este repositorio
+
+- [`pdf-editor/`](pdf-editor/README.md) — **Pliego PDF**, editor de PDF para Android (editar y añadir texto, OCR, firma, páginas). Es independiente de la app de París.

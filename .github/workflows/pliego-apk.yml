@@ -1,0 +1,57 @@
+name: Pliego PDF · APK
+
+on:
+  push:
+    paths:
+      - 'pdf-editor/**'
+      - '.github/workflows/pliego-apk.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    env:
+      KEYSTORE_B64: ${{ secrets.PLIEGO_KEYSTORE_BASE64 }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: pdf-editor/web/package-lock.json
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Compilar la interfaz web
+        working-directory: pdf-editor/web
+        run: npm ci && npm run build
+
+      # Opcional: firma propia. Sin estos secretos el APK sale firmado con la
+      # clave de depuración del runner (instalable, pero no actualiza una
+      # instalación firmada con otra clave).
+      - name: Preparar clave de firma
+        if: ${{ env.KEYSTORE_B64 != '' }}
+        run: |
+          echo "$KEYSTORE_B64" | base64 -d > pdf-editor/android/release.jks
+          echo "PLIEGO_KEYSTORE=release.jks" >> "$GITHUB_ENV"
+
+      - name: Compilar el APK
+        working-directory: pdf-editor/android
+        env:
+          PLIEGO_KEYSTORE_PASSWORD: ${{ secrets.PLIEGO_KEYSTORE_PASSWORD }}
+          PLIEGO_KEY_ALIAS: ${{ secrets.PLIEGO_KEY_ALIAS }}
+          PLIEGO_KEY_PASSWORD: ${{ secrets.PLIEGO_KEY_PASSWORD }}
+        run: ./gradlew --no-daemon assembleRelease
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PliegoPDF-apk
+          path: pdf-editor/android/app/build/outputs/apk/release/*.apk
+          if-no-files-found: error
