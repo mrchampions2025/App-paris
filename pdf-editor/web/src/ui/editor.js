@@ -1,10 +1,12 @@
 // Pantalla de edición: visor + herramientas + selección + acciones del menú.
-import { h, uid, clamp, debounce, fold, fileBaseName, fmtBytes } from '../util.js';
+import { h, uid, clamp, debounce, fold, fileBaseName, fmtBytes, invertMatrix } from '../util.js';
 import { t, locale } from '../i18n.js';
 import { icon } from './icons.js';
 import { Viewer } from './viewer.js';
 import { renderObjects, createObjectElement, applyTextStyle, bounds, handlesFor, isMovable, isHighlight } from './objects.js';
-import { toast, sheet, actionSheet, promptDialog, progress, pickFiles } from './sheets.js';
+import { toast, sheet, actionSheet, promptDialog, confirmDialog, progress, pickFiles } from './sheets.js';
+import { chooseSignature } from './certsign.js';
+import { signPdf, countSignatures, stampDate } from '../pdf/sign.js';
 import { openOrganizer } from './pages.js';
 import { openSignature } from './signature.js';
 import { FAMILIES, LINE_HEIGHT, baselineOffset, textWidth } from '../pdf/fonts.js';
@@ -64,6 +66,7 @@ export class Editor {
     this.sel = null;
     this.editing = null;
     this.op = null;
+    this.signing = null; // firma digital en curso: {signer, reason, objId}
     this.toolState = loadToolState();
     this.lineCache = new Map();
     this.search = { open: false, query: '', hits: [], index: -1, run: 0 };
@@ -77,8 +80,8 @@ export class Editor {
   build() {
     this.titleName = h('span', { class: 'title-name' }, this.doc.name);
     this.titleSub = h('span', { class: 'title-sub' });
-    this.undoBtn = this.iconBtn('undo', t('undo'), () => { this.endEdit(); this.doc.undo(); });
-    this.redoBtn = this.iconBtn('redo', t('redo'), () => { this.endEdit(); this.doc.redo(); });
+    this.undoBtn = this.iconBtn('undo', t('undo'), () => { this.endEdit(); this.cancelStamp(); this.doc.undo(); });
+    this.redoBtn = this.iconBtn('redo', t('redo'), () => { this.endEdit(); this.cancelStamp(); this.doc.redo(); });
     const topbar = h('header', { class: 'topbar' },
       this.iconBtn('back', t('back'), () => this.close()),
       h('button', { class: 'title', onClick: () => this.rename() }, this.titleName, this.titleSub),
@@ -136,10 +139,12 @@ export class Editor {
     this.bindPointer();
     this.updateHistoryButtons();
     this.persist(true);
+    if (this.signatureCount() > 0) toast(t('signedDocNote'), 5200);
   }
 
   async close() {
     this.endEdit();
+    this.cancelStamp();
     await this.persist(true).catch(() => {});
     this.destroy();
     this.app.showHome();
@@ -157,6 +162,7 @@ export class Editor {
   /** Para el botón Atrás del sistema: devuelve true si ha hecho algo. */
   handleBack() {
     if (this.editing) { this.endEdit(); return true; }
+    if (this.signing) { this.cancelStamp(); return true; }
     if (this.search.open) { this.toggleSearch(false); return true; }
     if (this.sel) { this.select(null); return true; }
     if (this.tool) { this.setTool(null); return true; }
@@ -328,8 +334,9 @@ export class Editor {
   onToolButton(tool) {
     if (tool.mode) return this.setTool(this.tool === tool.id ? null : tool.id);
     this.endEdit();
+    this.cancelStamp();
     if (tool.id === 'image') return this.insertImage();
-    if (tool.id === 'sign') return this.insertSignature();
+    if (tool.id === 'sign') return this.openSignChooser();
     if (tool.id === 'ocr') return this.openOcr();
     if (tool.id === 'pages') return openOrganizer(this);
     return null;
@@ -337,6 +344,7 @@ export class Editor {
 
   setTool(id) {
     this.endEdit();
+    if (id) this.cancelStamp();
     this.sel = null;
     this.tool = id;
     for (const [toolId, btn] of this.toolButtons) btn.classList.toggle('active', toolId === id);
@@ -363,6 +371,18 @@ export class Editor {
     bar.replaceChildren();
     const found = this.sel && this.doc.findObject(this.sel);
     this.el.classList.toggle('typing', !!this.editing);
+
+    if (this.signing) {
+      // Colocando el sello de la firma digital: solo cabe firmar o cancelar.
+      bar.append(
+        this.ctxBtn('close', t('cancel'), () => this.cancelStamp()),
+        h('span', { class: 'ctx-hint' }, t('signPlaceHint')),
+        h('span', { class: 'ctx-gap' }),
+        h('button', { class: 'chip primary sign-go', onClick: () => this.finishStamp() }, icon('certificate', 18), t('signNow')),
+      );
+      bar.hidden = false;
+      return;
+    }
 
     if (found) {
       const { obj } = found;
@@ -696,10 +716,6 @@ export class Editor {
     el.addEventListener('pointermove', (e) => this.onPointerMove(e));
     el.addEventListener('pointerup', (e) => this.onPointerUp(e));
     el.addEventListener('pointercancel', () => this.cancelOp());
-    // Durante un arrastre propio (dibujar, mover…) se consume el gesto táctil:
-    // así el navegador no lo trata como un desplazamiento con inercia, que le
-    // haría ignorar el toque siguiente (p. ej. en la barra de herramientas).
-    el.addEventListener('touchmove', (e) => { if (this.op && e.cancelable) e.preventDefault(); }, { passive: false });
     el.addEventListener('click', (e) => this.onClick(e));
     this.viewport.addEventListener('click', (e) => {
       // Toque en el fondo gris, fuera de cualquier página.
@@ -732,7 +748,15 @@ export class Editor {
       else if (DRAW_TOOLS.has(this.tool)) op = this.drawOp(view, pt);
     }
     if (!op) return;
-    this.op = { ...op, view, pointerId: e.pointerId, startX: e.clientX, startY: e.clientY, moved: false };
+    // El gesto táctil se consume en el propio elemento tocado: aunque se
+    // redibuje (y salga del documento) durante el arrastre, sus eventos siguen
+    // llegándole a él, y así el navegador no lo convierte en desplazamiento
+    // con inercia, que le haría ignorar el toque siguiente.
+    const touched = e.target;
+    const consume = (ev) => { if (ev.cancelable) ev.preventDefault(); };
+    touched.addEventListener('touchmove', consume, { passive: false });
+    const release = () => touched.removeEventListener('touchmove', consume);
+    this.op = { ...op, release, view, pointerId: e.pointerId, startX: e.clientX, startY: e.clientY, moved: false };
     try {
       this.viewer.pagesEl.setPointerCapture(e.pointerId);
     } catch {
@@ -758,6 +782,7 @@ export class Editor {
     const op = this.op;
     if (!op || e.pointerId !== op.pointerId) return;
     this.op = null;
+    op.release();
     if (op.moved) {
       // El "click" que sigue a un arrastre no debe contar como toque.
       this.suppressClick = true;
@@ -770,6 +795,7 @@ export class Editor {
     const op = this.op;
     if (!op) return;
     this.op = null;
+    op.release();
     op.cancel?.();
     this.refreshPage(op.view);
   }
@@ -821,7 +847,8 @@ export class Editor {
         Object.assign(obj, next);
         this.redrawObject(view, obj);
       },
-      end: (moved) => { if (moved) this.doc.commit(); },
+      // El sello de firma es provisional: moverlo no entra en el historial.
+      end: (moved) => { if (moved && obj.type !== 'sigfield') this.doc.commit(); },
       cancel: () => Object.assign(obj, original),
     };
   }
@@ -859,7 +886,7 @@ export class Editor {
         this.redrawObject(view, obj);
       },
       end: (moved) => {
-        if (!moved) return;
+        if (!moved || obj.type === 'sigfield') return;
         if (obj.type === 'text') { this.toolState.text.size = obj.size; this.saveToolState(); }
         this.doc.commit();
         this.renderCtx();
@@ -1005,14 +1032,177 @@ export class Editor {
     this.placeImage(asset, 170);
   }
 
+  // ------------------------------------------------------------------ firma digital
+
+  /** Firmas digitales que ya traía el documento abierto. */
+  signatureCount() {
+    let count = 0;
+    for (const source of this.doc.sources.values()) {
+      source.signatures ??= countSignatures(source.bytes);
+      count += source.signatures;
+    }
+    return count;
+  }
+
+  /** ¿El documento es exactamente el archivo original, sin ningún cambio? */
+  isPristine() {
+    const { doc } = this;
+    if (doc.sources.size !== 1) return false;
+    const [source] = doc.sources.values();
+    if (source.password || doc.pages.length !== source.pages.length) return false;
+    return doc.pages.every((page, i) => page.index === i && !page.rot &&
+      !page.objects.some((o) => o.type !== 'sigfield') && !doc.ocr.get(doc.ocrKey(page))?.lines?.length);
+  }
+
+  async openSignChooser() {
+    const choice = await actionSheet(t('signChoose'), [
+      { icon: 'signature', label: t('signDraw'), sub: t('signDrawSub'), value: 'draw' },
+      { icon: 'certificate', label: t('signCert'), sub: t('signCertSub'), value: 'cert' },
+    ]);
+    if (choice === 'draw') this.insertSignature();
+    else if (choice === 'cert') this.startCertSign();
+  }
+
+  async startCertSign() {
+    this.endEdit();
+    this.cancelStamp();
+    this.setTool(null);
+    const chosen = await chooseSignature();
+    if (!chosen) return;
+    if (!this.isPristine() && this.signatureCount() > 0) {
+      const go = await confirmDialog({ title: t('signInvalidatesQ'), body: t('signInvalidatesBody'), okLabel: t('signContinue') });
+      if (!go) return;
+    }
+    if (chosen.visible) this.beginStamp(chosen);
+    else this.signAndDeliver(chosen, null);
+  }
+
+  stampLines(signer, reason, date) {
+    return {
+      title: t('signStampTitle'),
+      name: signer.info.name,
+      date: t('signStampDate', stampDate(date)),
+      reason: reason ? t('signStampReason', reason) : '',
+    };
+  }
+
+  /** Pone un sello provisional en la página visible para que el usuario lo coloque. */
+  beginStamp({ signer, reason }) {
+    const { view, info, x, y } = this.visibleCenter();
+    const w = Math.min(210, info.w * 0.7);
+    const hgt = Math.min(w * (reason ? 0.4 : 0.32), info.h * 0.3);
+    const obj = {
+      id: uid(), type: 'sigfield', w, h: hgt,
+      x: clamp(x - w / 2, 4, Math.max(4, info.w - w - 4)),
+      y: clamp(y - hgt / 2, 4, Math.max(4, info.h - hgt - 4)),
+      lines: this.stampLines(signer, reason, new Date()),
+    };
+    view.page.objects.push(obj);
+    this.signing = { signer, reason, objId: obj.id };
+    this.sel = obj.id;
+    this.refreshPage(view);
+    this.renderCtx();
+  }
+
+  /** Retira el sello provisional. Devuelve dónde estaba, o null. */
+  takeStamp() {
+    const signing = this.signing;
+    if (!signing) return null;
+    this.signing = null;
+    const found = this.doc.findObject(signing.objId);
+    let placement = null;
+    if (found) {
+      const { page, obj } = found;
+      page.objects.splice(page.objects.indexOf(obj), 1);
+      placement = { page, rect: { x: obj.x, y: obj.y, w: obj.w, h: obj.h } };
+      if (this.sel === obj.id) this.sel = null;
+      const view = this.viewOf(page);
+      if (view) this.refreshPage(view);
+    }
+    this.renderCtx();
+    return { ...signing, placement };
+  }
+
+  cancelStamp() {
+    this.takeStamp();
+  }
+
+  finishStamp() {
+    const taken = this.takeStamp();
+    if (taken) this.signAndDeliver(taken, taken.placement);
+  }
+
+  /** Genera el PDF (si hubo cambios), lo firma y ofrece guardarlo o compartirlo. */
+  async signAndDeliver({ signer, reason }, placement) {
+    const busy = progress(t('signing'));
+    let signed;
+    try {
+      const date = new Date();
+      const details = {};
+      const build = () => exportPdf(this.doc, { details, onProgress: (a, b) => busy.update(null, a / b) });
+      const pristine = this.isPristine();
+      let bytes = pristine ? [...this.doc.sources.values()][0].bytes : await build();
+      const options = () => {
+        let stamp = null;
+        if (placement) {
+          const info = this.doc.info(placement.page);
+          const raster = details.rasterized?.has(placement.page.src);
+          stamp = {
+            pageIndex: this.doc.pages.indexOf(placement.page),
+            rect: placement.rect,
+            toPdf: raster ? [1, 0, 0, -1, 0, info.h] : invertMatrix(info.transform),
+            lines: this.stampLines(signer, reason, date),
+          };
+        }
+        return { date, reason, stamp };
+      };
+      try {
+        signed = await signPdf(bytes, signer, options());
+      } catch (err) {
+        // Un original cifrado no admite añadidos: se exporta descifrado y se firma eso.
+        if (!(pristine && (err?.code === 'encrypted' || err?.code === 'unreadable'))) throw err;
+        bytes = await build();
+        signed = await signPdf(bytes, signer, options());
+      }
+    } catch (err) {
+      console.error('sign', err);
+      busy.close();
+      toast(t('signFailed'), 4200);
+      return;
+    }
+    busy.close();
+    const name = `${fileBaseName(this.doc.name) || t('untitled')}-${t('signedSuffix')}.pdf`;
+    const deliver = async (action) => {
+      const result = await deliverFile(signed, name, 'application/pdf', action);
+      if (action === 'save') {
+        if (result.ok) toast(t('saved'));
+        else if (!result.cancelled) toast(t('saveFailed'));
+      }
+    };
+    sheet({
+      title: t('signedTitle'),
+      className: 'signed-sheet',
+      content: h('div', { class: 'form' },
+        h('div', { class: 'cert-card' }, icon('certificate', 26),
+          h('span', { class: 'cert-meta' }, h('b', null, name), h('small', null, t('signedBody', signer.info.name)))),
+        h('div', { class: 'row' },
+          h('button', { class: 'btn ghost', onClick: () => deliver('share') }, icon('share', 20), t('share')),
+          h('button', { class: 'btn primary', onClick: () => deliver('save') }, icon('save', 20), t('saveAs')),
+        ),
+      ),
+    });
+  }
+
   // ------------------------------------------------------------------ menú y exportación
 
   async openMenu() {
     this.endEdit();
+    this.cancelStamp();
     const choice = await actionSheet(this.doc.name, [
       { icon: 'save', label: t('saveAs'), value: 'save' },
       { icon: 'share', label: t('share'), value: 'share' },
       { icon: 'print', label: t('print'), value: 'print' },
+      { icon: 'certificate', label: t('signCert'), value: 'cert' },
       { icon: 'ocr', label: t('ocrTitle'), value: 'ocr' },
       { icon: 'text', label: t('textView'), value: 'text' },
       { icon: 'pages', label: t('organize'), value: 'pages' },
@@ -1020,6 +1210,7 @@ export class Editor {
       { icon: 'file', label: t('props'), value: 'info' },
     ]);
     if (choice === 'save' || choice === 'share' || choice === 'print') this.exportAndDeliver(choice);
+    else if (choice === 'cert') this.startCertSign();
     else if (choice === 'ocr') this.openOcr();
     else if (choice === 'text') this.openTextView();
     else if (choice === 'pages') openOrganizer(this);
@@ -1068,6 +1259,7 @@ export class Editor {
         row(t('infoSize'), fmtBytes(bytes)),
         row(t('infoPageSize'), `${mm(size.w)} × ${mm(size.h)} mm`),
         row(t('infoOcr'), String(ocrPages)),
+        row(t('infoSignatures'), String(this.signatureCount())),
         h('p', { class: 'note' }, t('textKept')),
       ),
     });
@@ -1209,6 +1401,7 @@ export class Editor {
 
   toggleSearch(open) {
     this.endEdit();
+    if (open) this.cancelStamp();
     this.search.open = open;
     this.searchBar.hidden = !open;
     this.el.classList.toggle('searching', open);

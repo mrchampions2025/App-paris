@@ -24,7 +24,8 @@ const FONT_FEATURES = { liga: false, clig: false, dlig: false, calt: false, kern
 
 /**
  * @param {import('./doc.js').Doc} doc
- * @param {{pages?: any[], onProgress?: (done:number,total:number)=>void}} [opts]
+ * @param {{pages?: any[], onProgress?: (done:number,total:number)=>void, details?: object}} [opts]
+ *   `details` (opcional) recibe `rasterized`: fuentes exportadas en modo de compatibilidad.
  * @returns {Promise<Uint8Array>}
  */
 export async function exportPdf(doc, opts = {}) {
@@ -38,6 +39,7 @@ export async function exportPdf(doc, opts = {}) {
   const primaryId = [...usage.entries()].sort((a, b) => b[1] - a[1])[0][0];
 
   const rasterized = new Set();
+  if (opts.details) opts.details.rasterized = rasterized;
   const loadLib = async (srcId) => {
     const src = doc.sources.get(srcId);
     try {

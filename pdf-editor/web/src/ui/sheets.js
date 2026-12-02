@@ -73,7 +73,7 @@ export function actionSheet(title, items) {
     list.append(h('button', {
       class: `action-item ${item.danger ? 'danger' : ''}`,
       onClick: () => layer.close(item.value),
-    }, icon(item.icon), h('span', null, item.label)));
+    }, icon(item.icon), h('span', { class: 'action-text' }, h('span', null, item.label), item.sub && h('small', null, item.sub))));
   }
   return layer.closed;
 }

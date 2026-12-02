@@ -8,12 +8,14 @@ let dbPromise = null;
 
 function db() {
   dbPromise ||= new Promise((resolve, reject) => {
-    const req = indexedDB.open(DB_NAME, 1);
+    const req = indexedDB.open(DB_NAME, 2);
     req.onupgradeneeded = () => {
       const d = req.result;
-      d.createObjectStore('docs', { keyPath: 'id' }); // ficha para la lista
-      d.createObjectStore('state'); // páginas, objetos, OCR (cambia a menudo)
-      d.createObjectStore('blobs'); // bytes de PDF fuente e imágenes (se escriben una vez)
+      const ensure = (name, options) => { if (!d.objectStoreNames.contains(name)) d.createObjectStore(name, options); };
+      ensure('docs', { keyPath: 'id' }); // ficha para la lista
+      ensure('state'); // páginas, objetos, OCR (cambia a menudo)
+      ensure('blobs'); // bytes de PDF fuente e imágenes (se escriben una vez)
+      ensure('certs', { keyPath: 'id' }); // certificados guardados (clave no extraíble)
     };
     req.onsuccess = () => resolve(req.result);
     req.onerror = () => reject(req.error);
@@ -69,7 +71,8 @@ export async function saveDoc(doc, thumb) {
   }
   tx.objectStore('state').put({
     name: doc.name,
-    pages: doc.pages,
+    // El sello de firma que se está colocando es provisional: no se guarda.
+    pages: doc.pages.map((p) => ({ ...p, objects: p.objects.filter((o) => o.type !== 'sigfield') })),
     // Las contraseñas no se guardan: se vuelven a pedir al reabrir.
     sources: [...doc.sources.values()].map((s) => ({ id: s.id, locked: !!s.password })),
     assets: [...doc.assets.values()].map((a) => ({ id: a.id, mime: a.mime, w: a.w, h: a.h })),
@@ -153,4 +156,30 @@ export async function loadDoc(id, askPassword) {
   written.set(id, done);
   doc.resetHistory();
   return doc;
+}
+
+// ---- certificados guardados en la app
+
+export async function listCerts() {
+  try {
+    const d = await db();
+    const all = await wrap(d.transaction('certs').objectStore('certs').getAll());
+    return all.sort((a, b) => b.added - a.added);
+  } catch {
+    return [];
+  }
+}
+
+export async function saveCert(record) {
+  const d = await db();
+  const tx = d.transaction('certs', 'readwrite');
+  tx.objectStore('certs').put(record);
+  await txDone(tx);
+}
+
+export async function deleteCert(id) {
+  const d = await db();
+  const tx = d.transaction('certs', 'readwrite');
+  tx.objectStore('certs').delete(id);
+  await txDone(tx);
 }

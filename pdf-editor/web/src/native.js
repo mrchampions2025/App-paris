@@ -6,6 +6,8 @@ export const isNative = !!native;
 
 const listeners = new Set();
 let exportWaiter = null;
+let certWaiter = null;
+const signWaiters = new Map();
 
 window.__pliegoNative = (json) => {
   let event;
@@ -17,6 +19,16 @@ window.__pliegoNative = (json) => {
   if (event.type === 'exportDone' && exportWaiter) {
     const waiter = exportWaiter;
     exportWaiter = null;
+    waiter(event);
+  }
+  if (event.type === 'certChosen' && certWaiter) {
+    const waiter = certWaiter;
+    certWaiter = null;
+    waiter(event);
+  }
+  if (event.type === 'signed' && signWaiters.has(event.id)) {
+    const waiter = signWaiters.get(event.id);
+    signWaiters.delete(event.id);
     waiter(event);
   }
   for (const fn of listeners) fn(event);
@@ -131,4 +143,36 @@ export function appVersion() {
   } catch {
     return '';
   }
+}
+
+// ---- certificados instalados en Android (almacén de claves del sistema)
+
+export const hasSystemCertificates = !!native?.chooseCertificate;
+
+/**
+ * Abre el selector de certificados de Android. Resuelve con
+ * {alias, chain:[base64 DER…]} o null si se cancela.
+ */
+export function chooseSystemCertificate() {
+  if (!hasSystemCertificates) return Promise.resolve(null);
+  return new Promise((resolve, reject) => {
+    certWaiter = (event) => {
+      if (event.ok) resolve({ alias: event.alias, chain: event.chain });
+      else if (event.cancelled) resolve(null);
+      else reject(new Error(event.error || 'certificate'));
+    };
+    native.chooseCertificate();
+  });
+}
+
+/** Pide al sistema que firme `bytes` (SHA-256) con la clave del alias dado. */
+export function systemSign(alias, bytes) {
+  return new Promise((resolve, reject) => {
+    const id = Math.random().toString(36).slice(2);
+    signWaiters.set(id, (event) => {
+      if (event.ok) resolve(Uint8Array.from(atob(event.signature), (c) => c.charCodeAt(0)));
+      else reject(new Error(event.error || 'sign'));
+    });
+    native.signWithCertificate(id, alias, toBase64(bytes));
+  });
 }

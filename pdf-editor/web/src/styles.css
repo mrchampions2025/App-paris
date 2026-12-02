@@ -320,6 +320,9 @@ button:focus-visible, .field:focus-visible { outline: 2px solid var(--brand); ou
 .obj svg .ink { pointer-events: none; }
 .obj svg .solid { pointer-events: visiblePainted; }
 
+.obj-sigfield { background: #fff; outline: 0.8px solid #1c5487; outline-offset: -0.8px; color: #12171a; overflow: hidden; }
+.obj-sigfield span { position: absolute; }
+
 /* ---- selección */
 
 .sel {
@@ -342,7 +345,7 @@ button:focus-visible, .field:focus-visible { outline: 2px solid var(--brand); ou
   pointer-events: auto;
   touch-action: none;
 }
-.handle::after { content: ''; position: absolute; inset: calc(-14px * var(--inv)); }
+.handle::after { content: ''; position: absolute; inset: calc(-10px * var(--inv)); }
 .h-nw { left: 0; top: 0; cursor: nwse-resize; }
 .h-ne { left: 100%; top: 0; cursor: nesw-resize; }
 .h-sw { left: 0; top: 100%; cursor: nesw-resize; }
@@ -502,6 +505,8 @@ button:focus-visible, .field:focus-visible { outline: 2px solid var(--brand); ou
 }
 .action-item:active { background: var(--surface-2); }
 .action-item .icon { color: var(--muted); }
+.action-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.action-text small { font-size: 13px; color: var(--muted); line-height: 1.3; }
 .action-item.danger, .action-item.danger .icon { color: var(--danger); }
 
 .dialog {
@@ -690,3 +695,22 @@ button:focus-visible, .field:focus-visible { outline: 2px solid var(--brand); ou
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation-duration: 0.01ms !important; }
 }
+
+/* ---- firma digital */
+
+.cert-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 6px; }
+.cert-item { display: flex; align-items: center; border: 1px solid var(--line); border-radius: 14px; background: var(--bg); }
+.cert-item .cert-pick { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; padding: 10px 4px 10px 12px; text-align: left; }
+.cert-item .icon { color: var(--brand); }
+.cert-item .icon-btn { color: var(--muted); }
+.cert-card { border: 1px solid var(--line); border-radius: 14px; background: var(--bg); padding: 12px 14px; display: flex; gap: 12px; align-items: flex-start; }
+.cert-card .icon { color: var(--brand); margin-top: 2px; }
+.cert-meta { min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.cert-meta b { font-size: 15px; overflow-wrap: anywhere; }
+.cert-meta small { font-size: 13px; color: var(--muted); line-height: 1.35; }
+.cert-meta small.bad { color: var(--danger); font-weight: 600; }
+.badge { display: inline-block; font-size: 11px; font-weight: 700; letter-spacing: 0.04em; padding: 2px 7px; border-radius: 6px; background: var(--brand-soft); color: var(--brand); margin-left: 6px; vertical-align: middle; }
+.form .field { margin-bottom: 0; }
+.switch { display: flex; align-items: flex-start; gap: 10px; font-size: 14.5px; line-height: 1.35; padding: 4px 0; }
+.switch input { width: 20px; height: 20px; flex: none; accent-color: var(--brand); margin: 1px 0 0; }
+.switch small { display: block; color: var(--muted); font-size: 12.5px; margin-top: 2px; }

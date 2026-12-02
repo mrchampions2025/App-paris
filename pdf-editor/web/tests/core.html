@@ -13,7 +13,10 @@ import * as textlines from '/src/pdf/textlines.js';
 import * as exporter from '/src/pdf/exporter.js';
 import * as ocr from '/src/pdf/ocr.js';
 import * as util from '/src/util.js';
-window.T = { pdflib, Doc, engine, fonts, textlines, exporter, ocr, util };
+import * as certs from '/src/pdf/certs.js';
+import * as sign from '/src/pdf/sign.js';
+import * as der from '/src/pdf/der.js';
+window.T = { pdflib, Doc, engine, fonts, textlines, exporter, ocr, util, certs, sign, der };
 await fonts.loadFonts();
 window.ready = true;
 </script>

@@ -4,6 +4,7 @@ import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { readFileSync, writeFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
 const { chromium, devices } = createRequire(import.meta.url)('playwright');
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -254,6 +255,7 @@ await test('tapar: el color automático coge el del fondo', async () => {
 
 await test('firma: dibujar, insertar y recordar', async () => {
   await tool('sign');
+  await page.locator('.action-item', { hasText: 'Firma manuscrita' }).tap();
   await page.waitForSelector('.sig-pad');
   await page.waitForTimeout(250);
   const r = await page.locator('.sig-pad').boundingBox();
@@ -298,7 +300,7 @@ await test('organizar páginas: girar, mover, duplicar y borrar', async () => {
   await page.locator('.org-actions button').nth(7).tap(); // eliminar
   pages = await page.evaluate(() => window.pliego.editor.doc.pages.map((p) => `${p.index}@${p.rot}`));
   assert(pages.join() === '0@0,2@90,1@0', pages.join());
-  await page.locator('.sheet-head .icon-btn').tap();
+  await page.locator('.sheet-head .icon-btn').last().tap();
   await page.waitForTimeout(300);
   await shot('tras-organizar');
 });
@@ -466,7 +468,7 @@ await test('ver y copiar el texto del documento', async () => {
   const value = await page.locator('.text-view').inputValue();
   assert(/Comunidad de vecinos/.test(value) && /derrama/.test(value), value);
   await shot('texto');
-  await page.locator('.sheet-head .icon-btn').tap();
+  await page.locator('.sheet-head .icon-btn').last().tap();
   await page.waitForTimeout(250);
 });
 
@@ -510,6 +512,173 @@ await test('botón Atrás del sistema: cierra capas, herramienta y vuelve al ini
   assert(await back() === false, 'en inicio no consume el botón (la app pasa a segundo plano)');
   assert(await page.locator('.recent').count() === 3, `recientes ${await page.locator('.recent').count()}`);
   await shot('inicio-final');
+});
+
+
+// ---------------------------------------------------------------- firma digital
+const certDir = join(out, 'certs');
+/** Informe de pdfsig (Poppler) sobre un PDF firmado. */
+function pdfsig(file, bytes) {
+  writeFileSync(join(out, file), bytes);
+  const report = spawnSync('pdfsig', ['-nocert', join(out, file)]).stdout.toString();
+  return {
+    report,
+    valid: (report.match(/Signature is Valid/g) || []).length,
+    total: (report.match(/Total document signed/g) || []).length,
+    names: [...report.matchAll(/Signer Certificate Common Name: (.*)/g)].map((m) => m[1].trim()),
+  };
+}
+async function openFromHome(file) {
+  if (await page.locator('.home').count() === 0) {
+    for (let i = 0; i < 6 && await page.locator('.home').count() === 0; i++) {
+      await page.evaluate(() => window.__pliegoBack());
+      await page.waitForTimeout(300);
+    }
+    await page.waitForSelector('.home');
+  }
+  const [chooser] = await Promise.all([page.waitForEvent('filechooser'), page.locator('.hero-btn').tap()]);
+  await chooser.setFiles(file);
+  await page.waitForSelector('.page.rendered');
+}
+async function saveSigned() {
+  const [download] = await Promise.all([page.waitForEvent('download'), page.locator('.signed-sheet .btn.primary').tap()]);
+  const bytes = readFileSync(await download.path());
+  return { name: download.suggestedFilename(), bytes };
+}
+
+await test('firma digital con .p12 (FNMT): contraseña, sello colocado a mano y PDF válido', async () => {
+  await openFromHome(join(out, 'presupuesto.pdf'));
+  await tool('sign');
+  await page.locator('.action-item', { hasText: 'Firma digital con certificado' }).tap();
+  await page.waitForSelector('.action-item:has-text("Archivo .p12")');
+  await page.waitForTimeout(400);
+  await shot('firma-digital-certificados');
+  const [chooser] = await Promise.all([page.waitForEvent('filechooser'), page.locator('.action-item', { hasText: 'Archivo .p12' }).tap()]);
+  await chooser.setFiles(join(certDir, 'usuario.p12'));
+  await page.waitForSelector('.dialog .field[type="password"]');
+  await page.locator('.dialog .field').fill('incorrecta');
+  await page.locator('.dialog .btn.primary').tap();
+  await page.waitForSelector('.dialog .error');
+  await page.locator('.dialog .field').fill('1234');
+  await page.locator('.dialog .btn.primary').tap();
+  await page.waitForSelector('.cert-card');
+  const card = await page.locator('.cert-card').innerText();
+  assert(/ESPAÑOL ESPAÑOL JUAN - 00000000T/.test(card) && /FNMT/.test(card) && /Válido hasta/.test(card), card);
+  await page.locator('.sheet .field').fill('Conforme con el presupuesto');
+  await page.locator('.switch', { hasText: 'Guardar este certificado' }).tap();
+  await page.waitForTimeout(250);
+  await shot('firma-digital-opciones');
+  await page.locator('.sheet .btn.primary.wide').tap();
+  await page.waitForSelector('.obj-sigfield.selected');
+  // Arrastrar el sello hasta una posición concreta.
+  let obj = (await objects(0)).find((o) => o.type === 'sigfield');
+  await dragPage(0, [[obj.x + obj.w / 2, obj.y + obj.h / 2], [330 + obj.w / 2, 700 + obj.h / 2]]);
+  obj = (await objects(0)).find((o) => o.type === 'sigfield');
+  assert(Math.abs(obj.x - 330) < 3 && Math.abs(obj.y - 700) < 3, JSON.stringify(obj));
+  assert(await page.evaluate(() => window.pliego.editor.doc.canUndo) === false, 'colocar el sello no debe crear historial');
+  await page.waitForTimeout(200);
+  await shot('firma-digital-sello');
+  await page.locator('.sign-go').tap();
+  await page.waitForSelector('.signed-sheet', { timeout: 15000 }).catch(async (err) => {
+    const state = await page.evaluate(() => ({ signing: !!window.pliego.editor.signing, toast: document.querySelector('.toast')?.textContent, layers: document.querySelectorAll('.backdrop').length }));
+    throw new Error(`${err.message.split('\n')[0]} · estado ${JSON.stringify(state)} · consola ${errors.slice(-3).join(' | ')}`);
+  });
+  await page.waitForTimeout(400);
+  await shot('firma-digital-hecho');
+  const { name, bytes } = await saveSigned();
+  assert(name === 'presupuesto-firmado.pdf', name);
+  const v = pdfsig('ui-firmado.pdf', bytes);
+  assert(v.valid === 1 && v.total === 1 && v.names[0] === 'ESPAÑOL ESPAÑOL JUAN - 00000000T', v.report);
+  assert(/Conforme con el presupuesto/.test(bytes.toString('latin1')) || /Reason/.test(bytes.toString('latin1')), 'falta el motivo');
+  // Sin cambios en el documento: el archivo firmado empieza exactamente por el original.
+  const original = readFileSync(join(out, 'presupuesto.pdf'));
+  assert(bytes.subarray(0, original.length).equals(original), 'el original debería conservarse byte a byte');
+  assert((await objects(0)).every((o) => o.type !== 'sigfield'), 'el sello provisional debe desaparecer');
+  spawnSync('pdftoppm', ['-r', '70', '-png', '-f', '1', '-l', '1', join(out, 'ui-firmado.pdf'), join(out, 'poppler-ui-firmado')]);
+  await page.locator('.sheet-head .icon-btn').last().tap();
+  await page.waitForTimeout(250);
+  return { pdfsig: 'válida, documento completo', firmante: v.names[0], sello: [Math.round(obj.x), Math.round(obj.y)] };
+});
+
+await test('documento editado + certificado guardado + firma sin sello', async () => {
+  await tool('text');
+  await tapPage(0, 60, 400);
+  await page.waitForSelector('.obj-text.editing');
+  await page.keyboard.type('Aceptado');
+  await page.locator('.ctx-btn.primary').tap();
+  await tool(null);
+  await page.locator('.topbar .icon-btn[aria-label="Más opciones"]').tap();
+  await page.locator('.action-item', { hasText: 'Firma digital con certificado' }).tap();
+  await page.waitForSelector('.cert-item');
+  assert(/ESPAÑOL ESPAÑOL JUAN/.test(await page.locator('.cert-item').first().innerText()), 'certificado guardado');
+  await page.locator('.cert-item .cert-pick').first().tap();
+  await page.waitForSelector('.cert-card');
+  assert(await page.locator('.switch', { hasText: 'Guardar este certificado' }).count() === 0, 'ya está guardado: no debe ofrecerlo otra vez');
+  await page.locator('.switch', { hasText: 'Mostrar un sello' }).tap();
+  await page.locator('.sheet .btn.primary.wide').tap();
+  await page.waitForSelector('.signed-sheet');
+  const { bytes } = await saveSigned();
+  const v = pdfsig('ui-firmado-editado.pdf', bytes);
+  assert(v.valid === 1 && v.total === 1, v.report);
+  const pages = await readPdf(bytes);
+  assert(pages[0].lines.some((l) => l.text === 'Aceptado'), 'el cambio debe ir dentro de lo firmado');
+  await page.locator('.sheet-head .icon-btn').last().tap();
+  await page.waitForTimeout(250);
+});
+
+await test('certificado caducado: se avisa y no deja firmar', async () => {
+  await tool('sign');
+  await page.locator('.action-item', { hasText: 'Firma digital con certificado' }).tap();
+  const [chooser] = await Promise.all([page.waitForEvent('filechooser'), page.locator('.action-item', { hasText: 'Archivo .p12' }).tap()]);
+  await chooser.setFiles(join(certDir, 'caducado.p12'));
+  await page.locator('.dialog .field').fill('1234');
+  await page.locator('.dialog .btn.primary').tap();
+  await page.waitForSelector('.cert-card .bad');
+  assert(/Caducado/.test(await page.locator('.cert-card .bad').innerText()), 'aviso de caducidad');
+  assert(await page.locator('.sheet .btn.primary.wide').isDisabled(), 'no debe permitir continuar');
+  await shot('firma-digital-caducado');
+  await page.locator('.sheet-head .icon-btn').last().tap();
+  await page.waitForTimeout(250);
+});
+
+await test('abrir un PDF ya firmado: aviso, recuento y segunda firma que conserva la primera', async () => {
+  await openFromHome(join(out, 'ui-firmado.pdf'));
+  await page.waitForSelector('.toast.show');
+  assert(/firma digital/.test(await page.locator('.toast').innerText()), 'aviso de documento firmado');
+  await page.locator('.topbar .icon-btn[aria-label="Más opciones"]').tap();
+  await page.locator('.action-item', { hasText: 'Información' }).tap();
+  await page.waitForSelector('.info-row');
+  assert(/Firmas digitales\s*1/.test(await page.locator('.info').innerText()), await page.locator('.info').innerText());
+  await page.locator('.sheet-head .icon-btn').last().tap();
+  await page.waitForTimeout(250);
+  // Identidad propia para la segunda firma.
+  await tool('sign');
+  await page.locator('.action-item', { hasText: 'Firma digital con certificado' }).tap();
+  await page.locator('.action-item', { hasText: 'Crear una identidad propia' }).tap();
+  await page.locator('.dialog .field').fill('Lucía Ortega');
+  await page.locator('.dialog .btn.primary').tap();
+  await page.waitForSelector('.cert-card');
+  await page.locator('.sheet .btn.primary.wide').tap();
+  await page.waitForSelector('.obj-sigfield');
+  await page.locator('.sign-go').tap();
+  await page.waitForSelector('.signed-sheet');
+  const { bytes } = await saveSigned();
+  const v = pdfsig('ui-firmado-dos.pdf', bytes);
+  assert(v.valid === 2 && v.names.includes('Lucía Ortega') && v.names.includes('ESPAÑOL ESPAÑOL JUAN - 00000000T'), v.report);
+  await page.locator('.sheet-head .icon-btn').last().tap();
+  await page.waitForTimeout(250);
+  // Si ahora se modifica, firmar de nuevo debe avisar de que las firmas previas se pierden.
+  await tool('ink');
+  await dragPage(0, [[100, 300], [200, 340]]);
+  await tool(null);
+  await page.locator('.topbar .icon-btn[aria-label="Más opciones"]').tap();
+  await page.locator('.action-item', { hasText: 'Firma digital con certificado' }).tap();
+  await page.locator('.cert-item .cert-pick').first().tap();
+  await page.locator('.sheet .btn.primary.wide').tap();
+  await page.waitForSelector('.dialog');
+  assert(/ya está firmado/.test(await page.locator('.dialog').innerText()), 'aviso de invalidación');
+  await page.locator('.dialog .btn.ghost').tap();
+  return { firmas: v.names };
 });
 
 await browser.close();

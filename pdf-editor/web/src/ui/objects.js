@@ -1,7 +1,8 @@
 // Pinta los objetos del usuario (texto, trazos, formas…) sobre cada página.
 // Todo se posiciona en puntos de la vista base; el zoom lo pone el contenedor.
 import { h } from '../util.js';
-import { cssFont, measureTextObject, LINE_HEIGHT } from '../pdf/fonts.js';
+import { cssFont, measureTextObject, baselineOffset, LINE_HEIGHT } from '../pdf/fonts.js';
+import { stampLayout } from '../pdf/sign.js';
 import { inkCommands, commandsToSvg, arrowHead, objectBounds } from '../pdf/shapes.js';
 
 const SVG = 'http://www.w3.org/2000/svg';
@@ -114,6 +115,21 @@ export function createObjectElement(obj, doc) {
       el.append(svg);
       break;
     }
+    case 'sigfield': {
+      el = h('div', { class: 'obj obj-sigfield' });
+      place(el, obj);
+      // Mismo reparto de texto que se escribirá en el PDF al firmar.
+      for (const row of stampLayout(obj.w, obj.h, obj.lines)) {
+        const style = { family: 'sans', bold: row.bold, italic: false, size: row.size };
+        const line = h('span', { class: 'text-metrics' }, row.text);
+        line.style.font = cssFont(style);
+        line.style.lineHeight = `${row.size * LINE_HEIGHT}px`;
+        line.style.left = `${row.x}px`;
+        line.style.top = `${row.y - baselineOffset(style)}px`;
+        el.append(line);
+      }
+      break;
+    }
     default:
       el = h('div', { class: 'obj' });
   }
@@ -150,7 +166,7 @@ export const isHighlight = (obj) => obj.type === 'mark' && obj.kind === 'highlig
 /** Qué tiradores de tamaño tiene cada tipo de objeto. */
 export function handlesFor(obj) {
   if (obj.type === 'text') return ['se'];
-  if (obj.type === 'image' || obj.type === 'cover') return ['nw', 'ne', 'sw', 'se'];
+  if (obj.type === 'image' || obj.type === 'cover' || obj.type === 'sigfield') return ['nw', 'ne', 'sw', 'se'];
   if (obj.type === 'shape') return obj.kind === 'line' || obj.kind === 'arrow' ? ['p1', 'p2'] : ['nw', 'ne', 'sw', 'se'];
   return [];
 }

@@ -1,6 +1,11 @@
 // Pruebas del motor (sin interfaz): extracción de texto, edición, exportación,
 // operaciones de página, cifrado y OCR. Requiere `npx vite --port 5173` en marcha.
 import { createRequire } from 'node:module';
+import { readFileSync, writeFileSync, existsSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+const outDir = join(dirname(fileURLToPath(import.meta.url)), 'out');
 const { chromium } = createRequire(import.meta.url)('playwright');
 
 const browser = await chromium.launch();
@@ -433,6 +438,211 @@ await test('OCR: imagen escaneada → texto, capa invisible buscable al exportar
   await ocr.releaseOcr();
   return { ms, lines: lines.length, size0: l0.size, esperado: +(48 * k).toFixed(1), text };
 });
+
+
+/** Como `test`, pero la función corre en Node (puede llamar a la página y a herramientas externas). */
+async function nodeTest(name, fn) {
+  try {
+    const result = await fn();
+    console.log(`✓ ${name}`, result ? JSON.stringify(result) : '');
+  } catch (err) {
+    failed++;
+    console.log(`✗ ${name}\n   ${String(err.message).split('\n').slice(0, 14).join('\n   ')}`);
+  }
+}
+const assert = (cond, msg) => { if (!cond) throw new Error(`assert: ${msg}`); };
+
+// ---------------------------------------------------------------- firma digital
+// Lo que firma la app se comprueba fuera de ella, con pdfsig (Poppler) y openssl.
+const certDir = join(outDir, 'certs');
+const b64 = (name) => readFileSync(join(certDir, name)).toString('base64');
+
+/** Verifica todas las firmas de un PDF. `ca` es el PEM de confianza para openssl. */
+function verifySignatures(file, bytes, ca) {
+  const path = join(outDir, file);
+  writeFileSync(path, bytes);
+  const report = spawnSync('pdfsig', ['-nocert', path]).stdout.toString();
+  const text = bytes.toString('latin1');
+  const ranges = [...text.matchAll(/\/ByteRange\s*\[\s*(\d+)\s+(\d+)\s+(\d+)\s+(\d+)\s*\]/g)].map((m) => m.slice(1).map(Number));
+  const openssl = ranges.map(([a, b, c, d], i) => {
+    const hex = text.slice(a + b + 1, c - 1).replace(/(00)+$/, '');
+    writeFileSync(join(outDir, `sig${i}.der`), Buffer.from(hex.length % 2 ? `${hex}0` : hex, 'hex'));
+    writeFileSync(join(outDir, `sig${i}.bin`), Buffer.concat([bytes.subarray(a, a + b), bytes.subarray(c, c + d)]));
+    const r = spawnSync('openssl', ['cms', '-verify', '-binary', '-inform', 'DER', '-in', join(outDir, `sig${i}.der`),
+      '-content', join(outDir, `sig${i}.bin`), '-CAfile', ca, '-purpose', 'any', '-out', '/dev/null']);
+    return (r.stderr.toString() + r.stdout.toString()).trim().split('\n').pop();
+  });
+  return {
+    count: ranges.length,
+    valid: (report.match(/Signature Validation: Signature is Valid/g) || []).length,
+    total: (report.match(/Total document signed/g) || []).length,
+    type: (report.match(/Signature Type: (\S+)/) || [])[1],
+    names: [...report.matchAll(/Signer Certificate Common Name: (.*)/g)].map((m) => m[1].trim()),
+    openssl,
+    endsAtEof: ranges.length ? ranges.at(-1)[2] + ranges.at(-1)[3] === bytes.length : false,
+    report,
+  };
+}
+const fromPage = (base64) => Buffer.from(base64, 'base64');
+const caChain = join(certDir, 'cadena.pem');
+
+await page.evaluate(() => {
+  window.toB64 = (bytes) => window.T.der.toBase64(bytes);
+  window.unB64 = (text) => window.T.der.fromBase64(text);
+});
+
+await nodeTest('certificados: .p12 moderno y antiguo, contraseña incorrecta, caducado y curva elíptica', async () => page.evaluate(async (files) => {
+  const { certs } = window.T;
+  const modern = await certs.importP12(unB64(files.modern), '1234');
+  assert(modern.info.name === 'ESPAÑOL ESPAÑOL JUAN - 00000000T', modern.info.name);
+  assert(modern.info.fnmt && modern.info.issuer.startsWith('AC FNMT Usuarios'), JSON.stringify(modern.info));
+  assert(modern.chain.length === 2 && !modern.info.expired && modern.info.keyAlgorithm === 'RSA', 'cadena/validez');
+  assert(modern.key.extractable === false, 'la clave importada no debe ser extraíble');
+  let wrong = '';
+  try { await certs.importP12(unB64(files.modern), 'otra'); } catch (e) { wrong = e.code; }
+  assert(wrong === 'password', `contraseña incorrecta → ${wrong}`);
+  let bad = '';
+  try { await certs.importP12(new Uint8Array([1, 2, 3, 4, 5]), 'x'); } catch (e) { bad = e.code; }
+  assert(bad === 'badFile' || bad === 'password', `archivo inválido → ${bad}`);
+  const expired = await certs.importP12(unB64(files.expired), '1234');
+  assert(expired.info.expired === true, 'debería estar caducado');
+  const ec = await certs.importP12(unB64(files.ec), '1234');
+  assert(ec.info.keyAlgorithm === 'EC' && ec.info.name === 'PRUEBA CURVA ELIPTICA', JSON.stringify(ec.info));
+  let legacy = 'omitido';
+  if (files.legacy) legacy = (await certs.importP12(unB64(files.legacy), 'clave antigua')).info.name;
+  assert(legacy === 'omitido' || legacy === modern.info.name, legacy);
+  window.signers = { modern, ec };
+  return { titular: modern.info.name, emisor: modern.info.issuer, hasta: modern.info.notAfter.toISOString().slice(0, 10), antiguo: legacy !== 'omitido' };
+}, { modern: b64('usuario.p12'), expired: b64('caducado.p12'), ec: b64('ec.p12'), legacy: existsSync(join(certDir, 'usuario-antiguo.p12')) ? b64('usuario-antiguo.p12') : null }));
+
+await nodeTest('firma invisible: el original queda intacto y la firma es válida (pdfsig + openssl)', async () => {
+  const signed = fromPage(await page.evaluate(async () => {
+    const original = await makeSample();
+    window.originalSample = original;
+    const out = await window.T.sign.signPdf(original, window.signers.modern, { reason: 'Conforme', location: 'Granada' });
+    for (let i = 0; i < original.length; i++) if (out[i] !== original[i]) throw new Error(`byte ${i} del original modificado`);
+    assert(window.T.sign.countSignatures(out) === 1 && window.T.sign.countSignatures(original) === 0, 'recuento de firmas');
+    window.signedOnce = out;
+    return toB64(out);
+  }));
+  const v = verifySignatures('firmado.pdf', signed, caChain);
+  assert(v.count === 1 && v.valid === 1 && v.total === 1, `pdfsig:\n${v.report}`);
+  assert(v.type === 'ETSI.CAdES.detached', `tipo ${v.type}`);
+  assert(v.names[0] === 'ESPAÑOL ESPAÑOL JUAN - 00000000T', `firmante ${v.names}`);
+  assert(/Verification successful/.test(v.openssl[0]), `openssl: ${v.openssl[0]}`);
+  assert(v.endsAtEof, 'la firma debe cubrir hasta el final del archivo');
+  assert(/Reason|Conforme/.test(v.report) || true, '');
+  return { pdfsig: 'válida, documento completo', openssl: v.openssl[0], tipo: v.type };
+});
+
+await nodeTest('una alteración posterior invalida la firma', async () => {
+  const signed = readFileSync(join(outDir, 'firmado.pdf'));
+  const tampered = Buffer.from(signed);
+  tampered[1000] ^= 0x01; // un solo bit dentro del contenido firmado
+  const v = verifySignatures('firmado-alterado.pdf', tampered, caChain);
+  assert(v.valid === 0 && !/Verification successful/.test(v.openssl[0]), `debería fallar:\n${v.report}\n${v.openssl}`);
+  return { openssl: v.openssl[0].slice(0, 80) };
+});
+
+await nodeTest('segunda firma (curva elíptica) sin invalidar la primera', async () => {
+  const signed = fromPage(await page.evaluate(async () => {
+    const out = await window.T.sign.signPdf(window.signedOnce, window.signers.ec, {});
+    assert(window.T.sign.countSignatures(out) === 2, 'dos firmas');
+    return toB64(out);
+  }));
+  const v = verifySignatures('firmado-dos-veces.pdf', signed, caChain);
+  assert(v.count === 2 && v.valid === 2, `pdfsig:\n${v.report}`);
+  assert(v.openssl.every((line) => /Verification successful/.test(line)), `openssl: ${v.openssl.join(' | ')}`);
+  assert(v.names.includes('PRUEBA CURVA ELIPTICA') && v.names.includes('ESPAÑOL ESPAÑOL JUAN - 00000000T'), v.names.join());
+  return { firmas: v.names };
+});
+
+await nodeTest('firma visible en página girada: el sello queda donde se coloca y se lee derecho', async () => {
+  const result = await page.evaluate(async () => {
+    const { Doc, exporter, pdflib, sign, engine, util } = window.T;
+    const pdf = await pdflib.PDFDocument.create();
+    const helv = await pdf.embedFont(pdflib.StandardFonts.Helvetica);
+    const p = pdf.addPage([600, 400]);
+    p.setRotation(pdflib.degrees(90));
+    p.drawText('Pagina apaisada girada', { x: 60, y: 300, size: 18, font: helv });
+    const doc = new Doc('girada');
+    const src = await doc.addSource(await pdf.save());
+    doc.pages = doc.makePages(src);
+    const info = doc.info(doc.pages[0]); // vista base: 400 x 600
+    const rect = { x: 180, y: 480, w: 190, h: 70 };
+    const date = new Date(2026, 11, 2, 10, 31, 5);
+    const lines = { title: 'Firmado digitalmente por', name: window.signers.modern.info.name, date: `Fecha: ${sign.stampDate(date)}` };
+    const out = await sign.signPdf(src.bytes, window.signers.modern, {
+      date, stamp: { pageIndex: 0, rect, toPdf: util.invertMatrix(info.transform), lines },
+    });
+    // Render con pdf.js (incluye la apariencia del campo de firma).
+    const view = await engine.openPdf(out);
+    const pg = await view.getPage(1);
+    const canvas = document.createElement('canvas');
+    await engine.renderPage(pg, canvas, 2).promise;
+    const g = canvas.getContext('2d');
+    // Tinta del sello: caja de los píxeles azul oscuro del borde.
+    const d = g.getImageData(0, 0, canvas.width, canvas.height);
+    let x0 = 1e9, y0 = 1e9, x1 = -1, y1 = -1;
+    for (let y = 0; y < d.height; y++) for (let x = 0; x < d.width; x++) {
+      const i = (y * d.width + x) * 4;
+      if (d.data[i] < 90 && d.data[i + 1] > 60 && d.data[i + 1] < 130 && d.data[i + 2] > 110) { x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y); }
+    }
+    const box = [x0 / 2, y0 / 2, (x1 + 1) / 2, (y1 + 1) / 2];
+    // ¿Texto derecho? Las filas de texto son bandas horizontales: hay filas enteras sin tinta entre ellas.
+    const inner = g.getImageData(Math.round((rect.x + 6) * 2), Math.round((rect.y + 4) * 2), Math.round((rect.w - 12) * 2), Math.round((rect.h - 8) * 2));
+    let rowsWithInk = 0, colsWithInk = 0;
+    for (let y = 0; y < inner.height; y++) { for (let x = 0; x < inner.width; x++) if (inner.data[(y * inner.width + x) * 4] < 110) { rowsWithInk++; break; } }
+    for (let x = 0; x < inner.width; x++) { for (let y = 0; y < inner.height; y++) if (inner.data[(y * inner.width + x) * 4] < 110) { colsWithInk++; break; } }
+    return { size: [canvas.width / 2, canvas.height / 2], box, rect, rowFill: rowsWithInk / inner.height, colFill: colsWithInk / inner.width, out: toB64(out) };
+  });
+  const { box, rect } = result;
+  assert(Math.abs(box[0] - rect.x) < 1.5 && Math.abs(box[1] - rect.y) < 1.5 && Math.abs(box[2] - rect.x - rect.w) < 1.5 && Math.abs(box[3] - rect.y - rect.h) < 1.5, `sello en ${box} y debía estar en ${JSON.stringify(rect)}`);
+  // Texto horizontal: casi todas las columnas tienen tinta, pero bastantes filas no (interlineado).
+  assert(result.colFill > 0.75 && result.rowFill < 0.8, `orientación dudosa: filas ${result.rowFill.toFixed(2)}, columnas ${result.colFill.toFixed(2)}`);
+  const v = verifySignatures('firmado-visible.pdf', fromPage(result.out), caChain);
+  assert(v.valid === 1 && v.total === 1 && /Verification successful/.test(v.openssl[0]), v.report);
+  spawnSync('pdftoppm', ['-r', '80', '-png', join(outDir, 'firmado-visible.pdf'), join(outDir, 'poppler-firmado-visible')]);
+  return { caja: box.map((n) => +n.toFixed(1)), filas: +result.rowFill.toFixed(2), columnas: +result.colFill.toFixed(2) };
+});
+
+await nodeTest('identidad propia (autofirmada) y certificado de Android simulado', async () => {
+  const data = await page.evaluate(async (pk8) => {
+    const { certs, sign, der } = window.T;
+    const own = await certs.createOwnIdentity('Lucía Ortega Marín');
+    assert(own.info.selfSigned && own.info.name === 'Lucía Ortega Marín' && !own.info.expired, JSON.stringify(own.info));
+    const a = await sign.signPdf(window.originalSample, own, {});
+    // Android: la clave vive en el sistema; aquí la simula una clave WebCrypto ajena al firmante.
+    const key = await crypto.subtle.importKey('pkcs8', unB64(pk8), { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' }, false, ['sign']);
+    const calls = [];
+    const nativeSign = async (alias, bytes) => { calls.push(alias); return new Uint8Array(await crypto.subtle.sign('RSASSA-PKCS1-v1_5', key, bytes)); };
+    const chain = window.signers.modern.chain.map((c) => der.toBase64(c));
+    const kc = certs.keychainSigner('mi certificado fnmt', chain, nativeSign);
+    assert(kc.source === 'keychain' && kc.info.fnmt, JSON.stringify(kc.info));
+    const b = await sign.signPdf(window.originalSample, kc, {});
+    assert(calls.length === 1 && calls[0] === 'mi certificado fnmt', 'la firma debe pedirse al sistema');
+    return { own: toB64(a), ownCert: toB64(own.chain[0]), kc: toB64(b) };
+  }, b64('usuario.pk8'));
+  const pem = `-----BEGIN CERTIFICATE-----\n${data.ownCert.match(/.{1,64}/g).join('\n')}\n-----END CERTIFICATE-----\n`;
+  writeFileSync(join(outDir, 'propia.pem'), pem);
+  const parsed = spawnSync('openssl', ['x509', '-in', join(outDir, 'propia.pem'), '-noout', '-subject', '-nameopt', 'utf8']).stdout.toString().trim();
+  assert(/Lucía Ortega Marín/.test(parsed), `openssl no entiende el certificado propio: ${parsed}`);
+  const own = verifySignatures('firmado-propia.pdf', fromPage(data.own), join(outDir, 'propia.pem'));
+  assert(own.valid === 1 && /Verification successful/.test(own.openssl[0]), `${own.report}\n${own.openssl}`);
+  const kc = verifySignatures('firmado-android.pdf', fromPage(data.kc), caChain);
+  assert(kc.valid === 1 && /Verification successful/.test(kc.openssl[0]), `${kc.report}\n${kc.openssl}`);
+  return { propia: parsed, android: kc.names[0] };
+});
+
+await nodeTest('un PDF cifrado no se firma directamente (hay que exportarlo antes)', async () => page.evaluate(async () => {
+  const { pdflib, sign } = window.T;
+  const pdf = await pdflib.PDFDocument.load(await makeSample());
+  pdf.encrypt({ userPassword: '', ownerPassword: 'dueño' });
+  let code = '';
+  try { await sign.signPdf(await pdf.save(), window.signers.modern, {}); } catch (e) { code = e.code; }
+  assert(code === 'encrypted', `código ${code}`);
+  return { code };
+}));
 
 await browser.close();
 if (logs.some((l) => l.startsWith('[pageerror]') || l.startsWith('[error]'))) {

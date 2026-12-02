@@ -11,6 +11,7 @@ import android.net.Uri
 import android.os.Bundle
 import android.provider.MediaStore
 import android.provider.OpenableColumns
+import android.security.KeyChain
 import android.util.Base64
 import android.view.ViewGroup
 import android.webkit.JavascriptInterface
@@ -39,6 +40,7 @@ import java.io.File
 import java.io.FileOutputStream
 import java.io.IOException
 import java.io.OutputStream
+import java.security.Signature
 import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.Executors
@@ -52,7 +54,8 @@ import java.util.concurrent.Executors
  *  - servir los assets desde un origen https seguro, sin red;
  *  - selector de archivos y cámara para los <input type="file">;
  *  - recibir PDF/imágenes de otras apps ("Abrir con", "Compartir");
- *  - guardar, compartir e imprimir el PDF resultante.
+ *  - guardar, compartir e imprimir el PDF resultante;
+ *  - firmar con un certificado instalado en el sistema (almacén KeyChain).
  */
 class MainActivity : ComponentActivity() {
 
@@ -323,7 +326,7 @@ class MainActivity : ComponentActivity() {
         ): Boolean {
             fileCallback?.onReceiveValue(null)
             fileCallback = callback
-            val types = params.acceptTypes.filter { it.isNotBlank() }
+            val types = params.acceptTypes.filter { it.contains('/') }
             val wantsCamera = params.isCaptureEnabled && types.any { it.startsWith("image/") }
             try {
                 if (wantsCamera) launchCamera() else launchChooser(types, params.mode == FileChooserParams.MODE_OPEN_MULTIPLE)
@@ -467,6 +470,67 @@ class MainActivity : ComponentActivity() {
 
         @JavascriptInterface
         fun appVersion(): String = BuildConfig.VERSION_NAME
+
+        /**
+         * Abre el selector de certificados de Android (donde queda instalado el
+         * certificado de la FNMT). Responde con el evento "certChosen" y la
+         * cadena de certificados; la clave privada nunca sale del sistema.
+         */
+        @JavascriptInterface
+        fun chooseCertificate() {
+            runOnUiThread {
+                try {
+                    KeyChain.choosePrivateKeyAlias(
+                        this@MainActivity,
+                        { alias -> onCertificateChosen(alias) },
+                        arrayOf("RSA", "EC"), null, null, -1, null,
+                    )
+                } catch (e: Exception) {
+                    emit(certEvent().put("ok", false).put("error", e.message ?: e.javaClass.simpleName))
+                }
+            }
+        }
+
+        /** Firma `dataBase64` (SHA-256) con la clave del alias. Responde con el evento "signed". */
+        @JavascriptInterface
+        fun signWithCertificate(requestId: String, alias: String, dataBase64: String) {
+            io.execute {
+                val event = JSONObject().put("type", "signed").put("id", requestId)
+                try {
+                    val key = KeyChain.getPrivateKey(applicationContext, alias)
+                        ?: throw IllegalStateException("Sin acceso a la clave del certificado")
+                    val algorithm = if (key.algorithm.equals("EC", ignoreCase = true)) "SHA256withECDSA" else "SHA256withRSA"
+                    val signature = Signature.getInstance(algorithm)
+                    signature.initSign(key)
+                    signature.update(Base64.decode(dataBase64, Base64.DEFAULT))
+                    event.put("ok", true).put("signature", Base64.encodeToString(signature.sign(), Base64.NO_WRAP))
+                } catch (e: Exception) {
+                    event.put("ok", false).put("error", e.message ?: e.javaClass.simpleName)
+                }
+                emit(event)
+            }
+        }
+    }
+
+    private fun certEvent() = JSONObject().put("type", "certChosen")
+
+    /** Llamado por el sistema (fuera del hilo principal) cuando el usuario elige o cancela. */
+    private fun onCertificateChosen(alias: String?) {
+        if (alias == null) {
+            emit(certEvent().put("ok", false).put("cancelled", true))
+            return
+        }
+        io.execute {
+            try {
+                val chain = KeyChain.getCertificateChain(applicationContext, alias)
+                if (chain.isNullOrEmpty()) throw IllegalStateException("Certificado sin cadena")
+                val encoded = JSONArray()
+                chain.forEach { encoded.put(Base64.encodeToString(it.encoded, Base64.NO_WRAP)) }
+                emit(certEvent().put("ok", true).put("alias", alias).put("chain", encoded))
+            } catch (e: Exception) {
+                emit(certEvent().put("ok", false).put("error", e.message ?: e.javaClass.simpleName))
+            }
+        }
     }
 
     private fun startSave(session: ExportSession) {
