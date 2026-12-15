@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Demo Reseñalo</title>
+<meta name="claude:search" content="Demo interactiva de una app para conseguir reseñas en Google con pegatinas NFC y QR. Se puede simular el toque del cliente, ver la mini-web en varios idiomas, el panel de analíticas del negocio, editar el destino de una pegatina y el proceso de activación con PIN. Parecida a un panel SaaS móvil.">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f6fb,#0f131b);--card:light-dark(#fff,#181e2a);--ink:light-dark(#1b2232,#e8ecf4);--mut:light-dark(#667089,#9aa4ba);--line:light-dark(#e3e7f0,#2a3242);--ac:#1a73e8;--ok:light-dark(#137333,#5bd28a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+header{background:var(--ac);color:#fff;padding:14px 16px 0}
+header h1{margin:0 0 2px;font-size:22px;line-height:1.1}header p{margin:0 0 10px;opacity:.85;font-size:14px}
+nav{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+nav button{flex:none;background:none;border:0;color:#fff;opacity:.75;font:600 15px system-ui;padding:12px 12px;min-height:44px;border-bottom:3px solid transparent;cursor:pointer}
+nav button[aria-selected=true]{opacity:1;border-color:#fff}
+main{max-width:720px;margin:0 auto;padding:16px}
+section[hidden]{display:none}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin:0 0 12px}
+h2{font-size:20px;margin:4px 0 10px}h3{font-size:16px;margin:0 0 10px}
+.mut{color:var(--mut)}.sm{font-size:13px}
+.btn{display:block;width:100%;background:var(--ac);color:#fff;border:0;border-radius:12px;padding:13px;font:600 16px system-ui;cursor:pointer;min-height:44px;text-align:center}
+.btn.gh{background:var(--card);color:var(--ac);border:1px solid var(--line)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #8ab4f8;outline-offset:2px}
+/* Simulador de pegatina */
+.sticker{display:flex;gap:14px;align-items:center;justify-content:center;margin:6px 0 14px}
+.tagbtn{width:150px;aspect-ratio:55/86;border-radius:14px;background:#fff;color:#111;border:1px solid #ddd;box-shadow:0 6px 20px #0002;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:12px 8px;cursor:pointer;font:inherit}
+.tagbtn .st{color:#f5b301;letter-spacing:2px}.tagbtn b{font-size:13px;line-height:1.2}.tagbtn i{font-style:normal;font-size:11px;color:#555}
+.qrbox{width:70px;height:70px;background:repeating-conic-gradient(#111 0 25%,#fff 0 50%) 0 0/14px 14px;border:4px solid #fff;outline:1px solid #ddd}
+.phone{max-width:340px;margin:0 auto;border:10px solid #111;border-radius:34px;overflow:hidden;background:#f4f6fb;color:#1b2232;min-height:520px}
+.lp-top{background:var(--acc,#0b8043);color:#fff;text-align:center;padding:26px 16px 70px}
+.lp-top h4{margin:0;font-size:22px}.lp-top p{margin:4px 0 0;opacity:.85}
+.lp{padding:0 16px 20px;margin-top:-50px;text-align:center}
+.rv{display:block;width:100%;background:#fff;border:2px solid var(--acc,#0b8043);border-radius:16px;padding:16px;font:700 17px system-ui;color:#1b2232;box-shadow:0 6px 20px #0002;cursor:pointer}
+.rv span{display:block;color:#f5b301;font-size:22px;letter-spacing:3px}
+.lk{display:block;width:100%;background:#fff;border:1px solid #e3e7f0;border-radius:12px;padding:13px;margin-top:10px;font:600 15px system-ui;color:var(--acc,#0b8043);cursor:pointer}
+.fb{background:#fff;border:1px solid #e3e7f0;border-radius:12px;padding:12px;margin-top:10px;text-align:left}
+.fb summary{font-weight:600;cursor:pointer;min-height:24px}
+textarea,input,select{width:100%;font:16px system-ui;padding:10px;border:1px solid var(--line);border-radius:10px;margin-top:6px;background:var(--card);color:var(--ink)}
+.phone textarea,.phone input{background:#fff;color:#1b2232;border-color:#e3e7f0}
+.toast{background:#e6f4ea;color:#137333;border-radius:10px;padding:10px;margin-top:10px;font-weight:600}
+.langs{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:12px 0}
+.chip{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:20px;padding:8px 12px;min-height:40px;font:14px system-ui;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--ac);color:#fff;border-color:var(--ac)}
+/* Panel */
+.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:12px}
+@media(min-width:560px){.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.kpis div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}
+.kpis b{display:block;font-size:26px;line-height:1.1}.kpis span{font-size:13px;color:var(--mut)}
+.live{display:flex;align-items:center;gap:14px;flex-wrap:wrap}.live b{font-size:32px}.up{color:var(--ok);font-weight:700}
+.bars{display:flex;align-items:flex-end;gap:3px;height:130px}
+.bars div{flex:1;background:var(--ac);border-radius:3px 3px 0 0;min-height:2px}
+.axis{display:flex;justify-content:space-between;font-size:12px;color:var(--mut);margin-top:4px}
+.hb{display:grid;grid-template-columns:7em minmax(0,1fr) 4.5em;gap:8px;align-items:center;font-size:14px;margin:6px 0}
+.hb i{display:block;height:10px;border-radius:5px;background:var(--ac)}.hb em{font-style:normal;color:var(--mut);text-align:right}
+.tabs{display:flex;gap:6px;margin:0 0 12px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border:0}
+.pill{font-size:12px;padding:3px 8px;border-radius:10px;background:light-dark(#e8f0fe,#1d2b45);color:var(--ac);white-space:nowrap}
+label{display:block;margin:10px 0;font-weight:500}
+label.ck{display:flex;gap:10px;align-items:center;font-weight:400;min-height:44px}label.ck input{width:22px;height:22px;margin:0}
+.steps{display:grid;gap:10px}
+.step{display:flex;gap:12px;align-items:flex-start}
+.step b{flex:none;width:32px;height:32px;border-radius:50%;background:var(--ac);color:#fff;display:grid;place-items:center}
+.err{color:#c5221f;font-weight:600}
+.note{font-size:13px;color:var(--mut);text-align:center;margin:16px 0}
+@media (prefers-reduced-motion:no-preference){.pop{animation:pop .35s ease}@keyframes pop{from{transform:scale(.96);opacity:.4}}}
+</style></head><body>
+<header>
+  <h1>★ Reseñalo</h1>
+  <p>Demo interactiva: toca las pestañas</p>
+  <nav role="tablist">
+    <button role="tab" data-v="cliente" aria-selected="true">1 · Cliente</button>
+    <button role="tab" data-v="panel" aria-selected="false">2 · Panel</button>
+    <button role="tab" data-v="pegatina" aria-selected="false">3 · Pegatina</button>
+    <button role="tab" data-v="activar" aria-selected="false">4 · Activar</button>
+  </nav>
+</header>
+<main>
+<section id="cliente">
+  <h2>Lo que ve el cliente del bar</h2>
+  <p class="mut sm">Pulsa la pegatina para simular que el cliente acerca el móvil.</p>
+  <div class="sticker"><button class="tagbtn" id="tap"><span class="st">★★★★★</span><b>¡Valóranos en Google!</b><span class="qrbox"></span><i>))) NFC · Acerca tu móvil</i></button></div>
+  <div class="langs" id="langs"></div>
+  <div class="phone" id="phone"></div>
+  <p class="note">El idioma se elige solo según el móvil del cliente.</p>
+</section>
+
+<section id="panel" hidden>
+  <h2>Panel del dueño · Bar La Plaza</h2>
+  <div class="tabs" id="days"></div>
+  <div class="card live"><b>4,6 ★</b><span>162 reseñas en Google</span><span class="up">+42 desde que puso las pegatinas</span></div>
+  <div class="kpis" id="kpis"></div>
+  <div class="card"><h3>Escaneos por día</h3><div class="bars" id="bars"></div><div class="axis" id="axis"></div></div>
+  <div class="card"><h3>Horas punta</h3><div class="bars" id="hours" style="height:90px"></div><div class="axis"><span>0 h</span><span>6 h</span><span>12 h</span><span>18 h</span><span>23 h</span></div></div>
+  <div class="card"><h3>¿Qué pegatina funciona mejor?</h3><div id="rank"></div></div>
+  <div class="card"><h3>Origen</h3><div id="src"></div></div>
+  <div class="card"><h3>Buzón privado</h3><div id="inbox"></div></div>
+  <p class="note">Datos de ejemplo.</p>
+</section>
+
+<section id="pegatina" hidden>
+  <h2>Editar pegatina "Terraza"</h2>
+  <div class="card">
+    <label>Etiqueta<input id="lbl" value="Terraza"></label>
+    <p style="margin:12px 0 0;font-weight:600">Al escanear…</p>
+    <label class="ck"><input type="radio" name="m" value="review" checked> Ir directo a la reseña de Google</label>
+    <label class="ck"><input type="radio" name="m" value="landing"> Mostrar la mini-web del negocio</label>
+    <label class="ck"><input type="radio" name="m" value="url"> Ir a un enlace (carta, Instagram…)</label>
+    <input id="url" placeholder="https://..." value="https://instagram.com/barlaplaza">
+    <label class="ck"><input type="checkbox" id="act" checked> Pegatina activa</label>
+    <button class="btn" id="save">Guardar</button>
+    <div id="saved"></div>
+  </div>
+  <div class="card"><h3>Prueba</h3><p class="mut sm">Guarda y pulsa para simular un toque con la nueva configuración.</p><button class="btn gh" id="test">Simular toque</button><div id="testres"></div></div>
+</section>
+
+<section id="activar" hidden>
+  <h2>Activar una pegatina nueva</h2>
+  <div class="card steps">
+    <div class="step"><b>1</b><div><strong>Escanea</strong><div class="mut sm">La pegatina nueva abre esta página.</div></div></div>
+    <div class="step"><b>2</b><div><strong>Crea tu cuenta</strong><div class="mut sm">Email y contraseña.</div></div></div>
+    <div class="step"><b>3</b><div><strong>PIN y negocio</strong><div class="mut sm">El PIN viene en la tarjeta del embalaje.</div></div></div>
+  </div>
+  <form class="card" id="actform">
+    <label>Email<input type="email" value="hola@barlaplaza.es" required></label>
+    <label>PIN (prueba 482915)<input id="pin" inputmode="numeric" maxlength="6" required></label>
+    <label>Nombre del negocio<input id="bn" value="Bar La Plaza" required></label>
+    <label>Etiqueta<select><option>Barra</option><option>Mesa 4</option><option>Terraza</option><option>Camarero Juan</option></select></label>
+    <button class="btn">Activar</button>
+    <div id="actres"></div>
+  </form>
+</section>
+</main>
+
+<script>
+{
+const T={es:['Déjanos tu reseña en Google','¡Gracias por tu visita!','Solo te llevará 30 segundos','¿Algo que podamos mejorar?','Tu mensaje','Enviar','¡Gracias! Hemos recibido tu mensaje.','Ver la carta','Reservar mesa'],
+en:['Leave us a review on Google','Thanks for visiting!','It only takes 30 seconds','Anything we could improve?','Your message','Send','Thank you! We received your message.','See the menu','Book a table'],
+de:['Bewerten Sie uns auf Google','Danke für Ihren Besuch!','Dauert nur 30 Sekunden','Können wir etwas verbessern?','Ihre Nachricht','Senden','Danke! Wir haben Ihre Nachricht erhalten.','Speisekarte','Tisch reservieren'],
+fr:['Laissez-nous un avis sur Google','Merci de votre visite !','Cela ne prend que 30 secondes','Quelque chose à améliorer ?','Votre message','Envoyer','Merci ! Message bien reçu.','Voir la carte','Réserver'],
+it:['Lasciaci una recensione su Google','Grazie per la visita!','Ci vogliono solo 30 secondi','Qualcosa da migliorare?','Il tuo messaggio','Invia','Grazie! Messaggio ricevuto.','Vedi il menù','Prenota'],
+pt:['Deixe-nos uma avaliação no Google','Obrigado pela visita!','Leva apenas 30 segundos','Algo que possamos melhorar?','A sua mensagem','Enviar','Obrigado! Mensagem recebida.','Ver a ementa','Reservar'],
+ca:['Deixa’ns la teva ressenya a Google','Gràcies per la visita!','Només et portarà 30 segons','Alguna cosa a millorar?','El teu missatge','Enviar','Gràcies! Missatge rebut.','Veure la carta','Reservar']};
+const names={es:'Español',en:'English',de:'Deutsch',fr:'Français',it:'Italiano',pt:'Português',ca:'Català'};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let lang='es', mode='review', inbox=[{m:'La terraza genial, pero tardaron en traer la cuenta.',t:'hace 2 días · es · Terraza'}];
+
+function show(v){
+  document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v));
+  document.querySelectorAll('main section').forEach(s=>s.hidden=s.id!==v);
+  scrollTo(0,0);
+}
+document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>show(b.dataset.v)));
+
+function google(){ $('phone').innerHTML=`<div class="pop" style="padding:24px 18px;text-align:left;background:#fff;min-height:500px">
+  <div style="font-size:13px;color:#5f6368">Google Maps</div><h4 style="margin:6px 0 2px;font-size:19px">Bar La Plaza</h4>
+  <div style="color:#5f6368;font-size:13px">Publicar públicamente</div>
+  <div style="font-size:38px;color:#dadce0;letter-spacing:6px;margin:20px 0" id="gst">★★★★★</div>
+  <div style="border:1px solid #dadce0;border-radius:8px;padding:12px;color:#80868b;min-height:110px">Comparte detalles de tu experiencia…</div>
+  <p class="sm" style="color:#5f6368">Simulación del formulario de reseña que abre Google.</p>
+  <button class="lk" id="back" style="color:#1a73e8">← Volver a la demo</button></div>`;
+  $('back').onclick=()=>landing(false);
+  const s=$('gst'); s.onclick=()=>s.style.color='#fbbc04';
+}
+function landing(sent){
+  const L=T[lang];
+  $('phone').innerHTML=`<div class="pop"><div class="lp-top"><h4>Bar La Plaza</h4><p>${esc(L[1])}</p></div><div class="lp">
+   <button class="rv" id="rv"><span>★★★★★</span>${esc(L[0])}</button><p class="sm" style="color:#667089">${esc(L[2])}</p>
+   <button class="lk">${esc(L[7])}</button><button class="lk">${esc(L[8])}</button><button class="lk">Instagram</button>
+   ${sent?`<div class="toast">${esc(L[6])}</div>`:`<details class="fb"><summary>${esc(L[3])}</summary>
+   <form id="fbf"><textarea id="fbm" required placeholder="${esc(L[4])}"></textarea><button class="btn" style="margin-top:8px;background:#0b8043">${esc(L[5])}</button></form></details>`}
+  </div></div>`;
+  $('rv').onclick=google;
+  const f=$('fbf'); if(f) f.onsubmit=e=>{e.preventDefault();inbox.unshift({m:$('fbm').value,t:'ahora · '+lang+' · Terraza'});renderInbox();landing(true)};
+}
+$('langs').innerHTML=Object.keys(T).map(k=>`<button class="chip" data-l="${k}" aria-pressed="${k===lang}">${names[k]}</button>`).join('');
+$('langs').addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(!b)return;lang=b.dataset.l;document.querySelectorAll('[data-l]').forEach(x=>x.setAttribute('aria-pressed',x===b));landing(false)});
+$('tap').onclick=()=>{bump();landing(false);$('phone').scrollIntoView({behavior:'smooth',block:'center'})};
+
+/* Panel con datos de ejemplo */
+let seed=7; const rnd=()=>(seed=(seed*9301+49297)%233280)/233280;
+const daily=Array.from({length:365},(_,i)=>{const d=new Date();d.setDate(d.getDate()-364+i);return 5+Math.round(rnd()*9)+(d.getDay()===5||d.getDay()===6?9:0)});
+let days=30;
+function bump(){daily[364]++;renderPanel()}
+function hb(list){const tot=list.reduce((a,x)=>a+x[1],0)||1;return list.map(([k,n])=>`<div class="hb"><span>${esc(k)}</span><i style="width:${(n/tot*100).toFixed(1)}%"></i><em>${n} · ${Math.round(n/tot*100)}%</em></div>`).join('')}
+function renderPanel(){
+  const d=daily.slice(-days), tot=d.reduce((a,b)=>a+b,0), max=Math.max(...d);
+  const nfc=Math.round(tot*.63), qr=Math.round(tot*.29);
+  $('kpis').innerHTML=[[tot,'Escaneos'],[Math.round(tot*.9),'Visitantes únicos'],[nfc,'Toques NFC'],[tot-nfc,'Escaneos QR'],[Math.round(tot*.41),'Clics a reseña'],[inbox.length,'Mensajes privados']].map(([n,l])=>`<div><b>${n}</b><span>${l}</span></div>`).join('');
+  const step=days>90?7:1, pts=[]; for(let i=0;i<d.length;i+=step)pts.push(d.slice(i,i+step).reduce((a,b)=>a+b,0));
+  const pm=Math.max(...pts);
+  $('bars').innerHTML=pts.map(n=>`<div style="height:${(n/pm*100).toFixed(1)}%" title="${n}"></div>`).join('');
+  $('axis').innerHTML=`<span>hace ${days} días</span><span>hoy</span>`;
+  const h=[0,0,0,0,0,0,0,0,0,2,3,5,9,14,16,10,5,4,6,8,15,17,11,4];
+  $('hours').innerHTML=h.map(n=>`<div style="height:${(n/17*100).toFixed(1)}%;background:#34a853"></div>`).join('');
+  $('rank').innerHTML=hb([['Barra',Math.round(tot*.34)],['Camarero Juan',Math.round(tot*.31)],['Mesa 4',Math.round(tot*.18)],['Terraza',Math.round(tot*.17)]]);
+  $('src').innerHTML=hb([['NFC',nfc],['QR pegatina',qr],['QR cartel',tot-nfc-qr]]);
+  $('days').innerHTML=[7,30,90,365].map(n=>`<button class="chip" data-d="${n}" aria-pressed="${n===days}">${n===365?'1 año':n+' días'}</button>`).join('');
+}
+function renderInbox(){$('inbox').innerHTML=inbox.map(x=>`<div class="row"><div>${esc(x.m)}<div class="mut sm">${esc(x.t)}</div></div></div>`).join('');renderPanel()}
+$('days').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(b){days=+b.dataset.d;renderPanel()}});
+
+/* Editar pegatina */
+let saved={mode:'review',url:'https://instagram.com/barlaplaza',active:true};
+$('save').onclick=()=>{saved={mode:document.querySelector('[name=m]:checked').value,url:$('url').value,active:$('act').checked};
+  $('saved').innerHTML='<div class="toast">Guardado. El cambio es inmediato: no hace falta tocar la pegatina.</div>'};
+$('test').onclick=()=>{const r=$('testres');
+  const msg=!saved.active?'⏸ La pegatina está pausada: el cliente ve un aviso.':saved.mode==='review'?'→ Se abre directamente el formulario de reseña de Google de Bar La Plaza.':saved.mode==='landing'?'→ Se abre la mini-web (pestaña 1 · Cliente).':'→ Redirige a '+saved.url;
+  r.innerHTML=`<div class="toast pop">${esc(msg)}</div>`};
+
+/* Activar */
+$('actform').onsubmit=e=>{e.preventDefault();const r=$('actres');
+  if($('pin').value.trim()!=='482915'){r.innerHTML='<p class="err">PIN incorrecto. Así nadie puede quedarse con tu pegatina.</p>';return}
+  r.innerHTML=`<div class="toast pop">✔ Pegatina activada para ${esc($('bn').value)}. Último paso: elegir tu ficha de Google y listo.</div>`};
+
+landing(false); renderInbox();
+}
+</script>
+</body></html>
