@@ -7,6 +7,8 @@ Plataforma completa para montar un negocio como el de las pegatinas "Review us o
 2. [Fabricación y grabado NFC](docs/02-FABRICACION-NFC.md)
 3. [Legal, normas de Google y riesgos](docs/03-LEGAL-Y-RIESGOS.md)
 
+Capturas: [panel](docs/capturas/panel.png) · [mini-web del cliente](docs/capturas/landing.png) · [hoja de impresión](docs/capturas/sheet.png)
+
 ## Cómo funciona
 
 ```
