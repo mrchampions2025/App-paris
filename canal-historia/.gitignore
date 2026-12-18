@@ -1,0 +1,5 @@
+cache/
+salida/
+__pycache__/
+*.pyc
+guiones/audio/
